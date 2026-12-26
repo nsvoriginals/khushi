@@ -27,7 +27,10 @@
     document.body.classList.toggle('nav-open', open);
     if (navToggle) navToggle.setAttribute('aria-expanded', String(open));
     if (navScrim) navScrim.setAttribute('aria-hidden', String(!open));
-    if (mainNav && window.innerWidth <= 1020) mainNav.setAttribute('aria-hidden', String(!open));
+    if (mainNav) {
+      if (window.innerWidth <= 1020) mainNav.setAttribute('aria-hidden', String(!open));
+      else mainNav.removeAttribute('aria-hidden');
+    }
   }
   function closeNav() {
     if (!document.body.classList.contains('nav-open')) return;

@@ -1,7 +1,7 @@
 /* ==========================================================================
    Khushi Dental Clinic — staff dashboard
-   Flat, token-only, Plus Jakarta Sans. No gradients, shadows, transforms,
-   animations, italics, uppercase labels or hard-coded colours.
+   Flat, token-only, Manrope with Fraunces headings. No gradients, shadows,
+   transforms, animations, italics, uppercase labels or hard-coded colours.
    ========================================================================== */
 
 *,
@@ -28,7 +28,7 @@ h1, h2, h3, h4, p, figure, dl, dd {
 }
 
 h1, h2, h3, h4 {
-  font-family: var(--font-sans);
+  font-family: var(--font-heading);
   font-weight: var(--weight-bold);
   line-height: 1.25;
 }

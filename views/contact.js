@@ -46,7 +46,7 @@ export function renderContact({ db, origin = '' }) {
             </div>
             ${icon('arrow-up-right')}
           </a>
-          <a class="contact-tile" href="mailto:${escapeHtml(s.email)}">
+          <a class="contact-tile contact-tile-wide" href="mailto:${escapeHtml(s.email)}">
             <span class="contact-tile-icon">${icon('mail')}</span>
             <div>
               <small>Email us</small>
@@ -55,7 +55,7 @@ export function renderContact({ db, origin = '' }) {
             </div>
             ${icon('arrow-up-right')}
           </a>
-          <a class="contact-tile" href="${directions}" target="_blank" rel="noopener">
+          <a class="contact-tile contact-tile-wide" href="${directions}" target="_blank" rel="noopener">
             <span class="contact-tile-icon">${icon('map-pin')}</span>
             <div>
               <small>Visit us</small>

@@ -17,11 +17,16 @@ export function telLink(phone) {
   return `tel:+91${normalizePhone(phone)}`;
 }
 
-function brandMark(settings) {
-  return `<a href="/" class="brand" aria-label="${escapeHtml(settings.clinicName)} — home">
+function brandMark(settings, { light = false } = {}) {
+  return `<a href="/" class="brand${light ? ' brand-light' : ''}" aria-label="${escapeHtml(settings.clinicName)} — home">
     <span class="brand-mark">${icon('tooth')}<i class="brand-dot"></i></span>
     <span class="brand-text"><strong>Khushi Dental</strong><small>Mallapur, Hyderabad</small></span>
   </a>`;
+}
+
+/** Blog stays out of navigation while no articles are published. */
+export function hasPublishedPosts(db) {
+  return Array.isArray(db.blog) && db.blog.some((p) => p.published);
 }
 
 function header(db, active) {
@@ -32,7 +37,7 @@ function header(db, active) {
     { key: 'about', label: 'About us', href: '/about' },
     { key: 'services', label: 'Services', href: '/services', mega: true },
     { key: 'gallery', label: 'Gallery', href: '/gallery' },
-    { key: 'blog', label: 'Blog', href: '/blog' },
+    ...(hasPublishedPosts(db) ? [{ key: 'blog', label: 'Blog', href: '/blog' }] : []),
     { key: 'contact', label: 'Contact', href: '/contact' },
   ];
 
@@ -116,7 +121,7 @@ function footer(db) {
     ['/about', 'About the clinic'],
     ['/services', 'All treatments'],
     ['/gallery', 'Gallery'],
-    ['/blog', 'Blog'],
+    ...(hasPublishedPosts(db) ? [['/blog', 'Blog']] : []),
     ['/contact', 'Contact & directions'],
     ['/book', 'Request an appointment'],
   ];
@@ -126,7 +131,7 @@ function footer(db) {
   return `<footer class="site-footer">
     <div class="container footer-top">
       <div class="footer-brand">
-        ${brandMark(s)}
+        ${brandMark(s, { light: true })}
         <p>Khushi Dental Clinic is in Mallapur, Hyderabad. Call, WhatsApp or send an appointment request online. Clinic timings and treatment details are [to be confirmed].</p>
       </div>
       <div class="footer-col">
@@ -231,9 +236,10 @@ export function layout({
   <meta property="og:title" content="${escapeHtml(fullTitle)}">
   <meta property="og:description" content="${escapeHtml(desc)}">
   <meta property="og:url" content="${escapeHtml(canonical)}">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#0D0B09">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/css/sections.css">
@@ -256,8 +262,8 @@ export function layout({
 </html>`;
 }
 
-/** Small reusable page-hero used on inner pages. */
-export function pageHero({ eyebrow, title, intro = '', crumbs = [] }) {
+/** Small reusable page-hero used on inner pages. Plain dark banner with glow only. */
+export function pageHero({ eyebrow, title, intro = '', crumbs = [], actions = '' }) {
   return `<section class="page-hero">
     <div class="container page-hero-inner">
       <div class="page-hero-copy">
@@ -275,6 +281,7 @@ export function pageHero({ eyebrow, title, intro = '', crumbs = [] }) {
         <p class="eyebrow"><span class="eyebrow-dot"></span>${escapeHtml(eyebrow)}</p>
         <h1>${escapeHtml(title)}</h1>
         ${intro ? `<p class="lead">${escapeHtml(intro)}</p>` : ''}
+        ${actions ? `<div class="page-hero-actions">${actions}</div>` : ''}
       </div>
     </div>
   </section>`;
@@ -285,7 +292,7 @@ export function ctaBand(
   db,
   {
     title = 'Need an appointment or have a question?',
-    text = 'Call or WhatsApp the clinic, or send an appointment request online. We will share timings, availability and treatment details.',
+    text = 'Call or WhatsApp the clinic, or send an appointment request online. Clinic timings, availability and treatment details are [to be confirmed].',
   } = {},
 ) {
   const s = db.settings;
@@ -300,7 +307,7 @@ export function ctaBand(
         </div>
         <div class="cta-actions">
           <a class="btn btn-whatsapp btn-lg" data-wa href="${waLink(s, msg)}" data-wa-msg="${escapeHtml(msg)}" target="_blank" rel="noopener">${icon('whatsapp')} WhatsApp us</a>
-          <a class="btn btn-lg" href="/book">Request an appointment ${icon('arrow-right')}</a>
+          <a class="btn btn-ghost btn-lg" href="/book">Request an appointment ${icon('arrow-right')}</a>
           <a class="cta-call" href="${telLink(s.phonePrimary)}">${icon('phone')} Or call ${formatPhoneDisplay(s.phonePrimary)}</a>
         </div>
       </div>

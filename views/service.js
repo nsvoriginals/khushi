@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { ctaBand, layout, telLink, waLink } from './layout.js';
+import { ctaBand, layout, pageHero, telLink, waLink } from './layout.js';
 import { doctorNote, faqList, priceLabel, sectionHead, serviceCard } from './components.js';
 import { escapeHtml, formatPhoneDisplay, PRICE_PLACEHOLDER } from '../lib/util.js';
 
@@ -8,6 +8,7 @@ export function renderServiceDetail({ db, service, related = [], origin = '', pa
   const svc = service;
   const waMsg = `Hi Khushi Dental Clinic, I would like to ask about ${svc.name}.`;
   const waHref = waLink(s, waMsg);
+  const primaryPhone = formatPhoneDisplay(s.phonePrimary);
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -29,8 +30,13 @@ export function renderServiceDetail({ db, service, related = [], origin = '', pa
   const hasFaqs = Array.isArray(svc.faqs) && svc.faqs.length > 0;
   const hasDetails = hasOverview || hasBenefits || hasSteps || hasAftercare || hasFaqs;
 
+  const intro = svc.tagline || svc.summary || '';
+  const summaryPara =
+    svc.tagline && svc.summary && svc.summary !== svc.tagline ? `<p class="lead">${escapeHtml(svc.summary)}</p>` : '';
+
   const detailBlocks = hasDetails
     ? `
+        ${summaryPara}
         ${
           hasOverview
             ? `<div class="svc-block">
@@ -85,56 +91,21 @@ export function renderServiceDetail({ db, service, related = [], origin = '', pa
               </div>`
             : ''
         }`
-    : `<div class="placeholder-note">
+    : `${summaryPara}<div class="placeholder-note">
         <p><strong>Detailed information is [to be confirmed].</strong> Overview, benefits, steps, aftercare and FAQs for ${escapeHtml(svc.name)} are [to be confirmed]. Please call or WhatsApp the clinic to ask about this treatment.</p>
       </div>
       ${doctorNote()}`;
 
   const body = `
-  <section class="hero">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <nav class="crumbs" aria-label="Breadcrumb">
-          <a href="/">Home</a>${icon('chevron-right')}<a href="/services">Services</a>${icon('chevron-right')}<span aria-current="page">${escapeHtml(svc.name)}</span>
-        </nav>
-        <p class="eyebrow"><span class="eyebrow-dot"></span>${escapeHtml(svc.category)} · Mallapur, Hyderabad</p>
-        <h1>${escapeHtml(svc.name)}</h1>
-        ${svc.tagline ? `<p class="lead">${escapeHtml(svc.tagline)}</p>` : ''}
-        <p class="lead">${escapeHtml(svc.summary || '')}</p>
-        <div class="hero-actions">
-          <a class="btn btn-lg" href="/book?treatment=${encodeURIComponent(svc.id)}">${icon('calendar')} Request this treatment</a>
-          <a class="btn btn-lg" data-wa href="${waHref}" data-wa-msg="${escapeHtml(waMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask on WhatsApp</a>
-          <a class="hero-call" href="${telLink(s.phonePrimary)}">${icon('phone')} Call ${formatPhoneDisplay(s.phonePrimary)}</a>
-        </div>
-      </div>
-
-      <aside class="hero-facts" aria-label="Treatment facts">
-        <h2>At a glance</h2>
-        <dl class="facts-list">
-          <div>
-            <dt>Price</dt>
-            <dd>${escapeHtml(price)}</dd>
-          </div>
-          <div>
-            <dt>Price note</dt>
-            <dd>${escapeHtml(svc.priceNote || PRICE_PLACEHOLDER)}</dd>
-          </div>
-          <div>
-            <dt>Chair time</dt>
-            <dd>${escapeHtml(chairTime)}</dd>
-          </div>
-          <div>
-            <dt>Sittings</dt>
-            <dd>${escapeHtml(sittings)}</dd>
-          </div>
-          <div>
-            <dt>Dentist</dt>
-            <dd>[to be confirmed]</dd>
-          </div>
-        </dl>
-      </aside>
-    </div>
-  </section>
+  ${pageHero({
+    eyebrow: `${svc.category} · Mallapur, Hyderabad`,
+    title: svc.name,
+    intro,
+    crumbs: [['Home', '/'], ['Services', '/services'], [svc.name, null]],
+    actions: `<a class="btn btn-gold btn-lg" href="/book?treatment=${encodeURIComponent(svc.id)}">${icon('calendar')} Request this treatment</a>
+      <a class="btn btn-ghost btn-lg" data-wa href="${waHref}" data-wa-msg="${escapeHtml(waMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask on WhatsApp</a>
+      <a class="hero-call" href="${telLink(s.phonePrimary)}">${icon('phone')} Call ${primaryPhone}</a>`,
+  })}
 
   <section class="section svc-body">
     <div class="container split-grid">
@@ -143,7 +114,7 @@ export function renderServiceDetail({ db, service, related = [], origin = '', pa
       </div>
 
       <aside class="svc-aside" aria-label="Request this treatment">
-        <div class="booking-card">
+        <div class="booking-card-dark">
           <p class="eyebrow"><span class="eyebrow-dot"></span>Request an appointment</p>
           <h2>${escapeHtml(svc.name)}</h2>
           <p>Send a request with your preferred date and time of day. The clinic will contact you to confirm.</p>
@@ -160,11 +131,16 @@ export function renderServiceDetail({ db, service, related = [], origin = '', pa
               <dt>Sittings</dt>
               <dd>${escapeHtml(sittings)}</dd>
             </div>
+            <div>
+              <dt>Dentist</dt>
+              <dd>[to be confirmed]</dd>
+            </div>
           </dl>
           <div class="help-actions booking-card-actions">
-            <a class="btn btn-lg" href="/book?treatment=${encodeURIComponent(svc.id)}">${icon('calendar')} Request this treatment</a>
-            <a class="btn" data-wa href="${waHref}" data-wa-msg="${escapeHtml(waMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask on WhatsApp</a>
+            <a class="btn btn-gold btn-lg" href="/book?treatment=${encodeURIComponent(svc.id)}">${icon('calendar')} Request this treatment</a>
+            <a class="btn btn-ghost" data-wa href="${waHref}" data-wa-msg="${escapeHtml(waMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask on WhatsApp</a>
           </div>
+          <a class="aside-call" href="${telLink(s.phonePrimary)}">${icon('phone')} Call ${primaryPhone}</a>
           <p class="booking-fineprint">Appointment requests are reviewed by the clinic. Online payment is not collected on this website.</p>
         </div>
       </aside>
@@ -197,7 +173,7 @@ export function renderServiceDetail({ db, service, related = [], origin = '', pa
   return layout({
     db,
     title: `${svc.name} — Khushi Dental Clinic, Mallapur, Hyderabad`,
-    description: `${svc.name} at Khushi Dental Clinic, Mallapur, Hyderabad. Treatment details and prices: [to be confirmed]. Call or WhatsApp ${formatPhoneDisplay(s.phonePrimary)}.`,
+    description: `${svc.name} at Khushi Dental Clinic, Mallapur, Hyderabad. Treatment details and prices: [to be confirmed]. Call or WhatsApp ${primaryPhone}.`,
     active: 'services',
     origin,
     path,

@@ -31,6 +31,23 @@ const HOME_FAQ = [
   },
 ];
 
+const MARQUEE_ITEMS = [
+  'Gentle dental care',
+  'Mallapur, Hyderabad',
+  'Appointments by request',
+  'Call or WhatsApp',
+  'Your comfort matters',
+];
+
+function marquee() {
+  const run = MARQUEE_ITEMS.map(
+    (text) => `<span>${escapeHtml(text)}</span><i aria-hidden="true">${icon('tooth')}</i>`,
+  ).join('');
+  return `<div class="marquee" aria-hidden="true">
+    <div class="marquee-track">${run}${run}</div>
+  </div>`;
+}
+
 export function renderHome({ db, origin = '' }) {
   const s = db.settings;
   const activeServices = db.services.filter((x) => x.active);
@@ -40,6 +57,7 @@ export function renderHome({ db, origin = '' }) {
     if (homeServices.length < 8 && !homeServices.includes(sv)) homeServices.push(sv);
   });
   const hourPlaceholder = s.hoursWeekday || '[to be confirmed]';
+  const primaryPhone = formatPhoneDisplay(s.phonePrimary);
 
   const faqSchema = {
     '@context': 'https://schema.org',
@@ -53,61 +71,88 @@ export function renderHome({ db, origin = '' }) {
 
   const body = `
   <section class="hero">
+    <div class="hero-texture" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div class="hero-copy">
         <p class="eyebrow"><span class="eyebrow-dot"></span>Khushi Dental Clinic · Mallapur, Hyderabad</p>
-        <h1>Dental care in Mallapur, Hyderabad.</h1>
-        <p class="lead">Call, WhatsApp or send an appointment request online. Clinic timings, dentist details and treatment prices are [to be confirmed] — please contact us and we will share what you need to know.</p>
+        <h1 class="hero-title">A healthier smile starts with <em>gentle dental care</em></h1>
+        <p class="lead">Khushi Dental Clinic is in Mallapur, Hyderabad. Call, WhatsApp or send an appointment request online — tell us what you need and the clinic team will help you with the next step.</p>
         <div class="hero-actions">
-          <a class="btn btn-lg" data-wa href="${waLink(s)}" data-wa-msg="${escapeHtml(DEFAULT_WA_MESSAGE)}" target="_blank" rel="noopener">${icon('whatsapp')} WhatsApp us</a>
-          <a class="btn btn-lg" href="/book">${icon('calendar')} Request an appointment</a>
-          <a class="hero-call" href="${telLink(s.phonePrimary)}">${icon('phone')} Call ${formatPhoneDisplay(s.phonePrimary)}</a>
+          <a class="btn btn-gold btn-lg" data-wa href="${waLink(s)}" data-wa-msg="${escapeHtml(DEFAULT_WA_MESSAGE)}" target="_blank" rel="noopener">${icon('whatsapp')} WhatsApp us</a>
+          <a class="btn btn-ghost btn-lg" href="/book">${icon('calendar')} Request an appointment</a>
+          <a class="hero-call" href="${telLink(s.phonePrimary)}">${icon('phone')} Call ${primaryPhone}</a>
         </div>
-        <div class="placeholder-note">
+        <div class="placeholder-note placeholder-note-dark">
           <p><strong>Please note:</strong> clinic timings, availability, dentist names and qualifications, and treatment prices are [to be confirmed].</p>
         </div>
       </div>
 
-      <aside class="hero-facts" aria-label="Confirmed clinic details">
-        <h2>Clinic details</h2>
-        <dl class="facts-list">
-          <div>
-            <dt>Phone</dt>
-            <dd><a href="${telLink(s.phonePrimary)}">${formatPhoneDisplay(s.phonePrimary)}</a></dd>
-          </div>
-          <div>
-            <dt>Other numbers</dt>
-            <dd>
-              <a href="${telLink(s.phoneSecondary)}">${formatPhoneDisplay(s.phoneSecondary)}</a><br>
-              <a href="${telLink(s.phoneTertiary)}">${formatPhoneDisplay(s.phoneTertiary)}</a>
-            </dd>
-          </div>
-          <div>
-            <dt>WhatsApp</dt>
-            <dd><a data-wa href="${waLink(s)}" data-wa-msg="${escapeHtml(DEFAULT_WA_MESSAGE)}" target="_blank" rel="noopener">Message ${formatPhoneDisplay(s.phonePrimary)}</a></dd>
-          </div>
-          <div>
-            <dt>Email</dt>
-            <dd><a href="mailto:${escapeHtml(s.email)}">${escapeHtml(s.email)}</a></dd>
-          </div>
-          <div>
-            <dt>Address</dt>
-            <dd>${escapeHtml(s.addressLine1)}, ${escapeHtml(s.addressLine2)}, ${escapeHtml(s.city)} ${escapeHtml(s.pincode)}</dd>
-          </div>
-          <div>
-            <dt>Timings</dt>
-            <dd>${escapeHtml(hourPlaceholder)}</dd>
-          </div>
-        </dl>
-      </aside>
+      <div class="hero-visual" aria-label="Illustrative dental care images">
+        <figure class="hero-photo-main">
+          <img src="/images/hero-smile.webp" alt="Illustrative placeholder image — not an actual clinic or patient photo" width="760" height="912" fetchpriority="high">
+          <span class="media-tag">Illustrative placeholder</span>
+        </figure>
+        <figure class="hero-photo-inset">
+          <img src="/images/dentist-consult.webp" alt="Illustrative placeholder image — not an actual clinic or patient photo" width="520" height="404" loading="lazy">
+          <span class="media-tag">Illustrative</span>
+        </figure>
+
+        <div class="hero-seal" aria-hidden="true">
+          <svg viewBox="0 0 104 104">
+            <defs>
+              <path id="heroSealPath" d="M52,52 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"></path>
+            </defs>
+            <text><textPath href="#heroSealPath" startOffset="0">KHUSHI DENTAL CLINIC · MALLAPUR · </textPath></text>
+          </svg>
+          <span>${icon('tooth')}</span>
+        </div>
+
+        <div class="hero-status-card">
+          <div class="status-row"><span class="status-dot" aria-hidden="true"></span><strong>Appointments by request</strong></div>
+          <p>Clinic timings: ${escapeHtml(hourPlaceholder)}</p>
+          <a href="${telLink(s.phonePrimary)}">Call ${primaryPhone} ${icon('arrow-up-right')}</a>
+        </div>
+
+        <a class="hero-slot-card" href="/book">
+          <span class="hero-slot-icon">${icon('calendar')}</span>
+          <span class="hero-slot-text">
+            <small>Online request</small>
+            <strong>Request a visit</strong>
+          </span>
+          <span class="hero-slot-btn">Book ${icon('arrow-up-right')}</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="container">
+      <ul class="hero-perks">
+        <li>
+          <span class="perk-icon">${icon('phone')}</span>
+          <div><strong>Call the clinic</strong><small>${primaryPhone}</small></div>
+        </li>
+        <li>
+          <span class="perk-icon">${icon('whatsapp')}</span>
+          <div><strong>WhatsApp</strong><small>Message ${primaryPhone}</small></div>
+        </li>
+        <li>
+          <span class="perk-icon">${icon('map-pin')}</span>
+          <div><strong>Mallapur, Hyderabad</strong><small>Above Achireddy Sweet House</small></div>
+        </li>
+        <li>
+          <span class="perk-icon">${icon('shield')}</span>
+          <div><strong>Appointments by request</strong><small>Timings: [to be confirmed]</small></div>
+        </li>
+      </ul>
     </div>
   </section>
 
-  <section class="section" id="treatments">
+  ${marquee()}
+
+  <section class="section services-section" id="treatments">
     <div class="container">
       ${sectionHead({
         eyebrow: 'Treatments',
-        title: 'Treatments at Khushi Dental Clinic',
+        title: 'Dental treatments at Khushi Dental Clinic',
         text: 'Treatment details and prices are [to be confirmed]. Contact the clinic to ask about any treatment.',
         linkHref: '/services',
         linkLabel: `View all ${activeServices.length} treatments`,
@@ -119,7 +164,38 @@ export function renderHome({ db, origin = '' }) {
     </div>
   </section>
 
-  <section class="section">
+  <section class="story-band">
+    <div class="container story-grid">
+      <div class="story-media">
+        <figure class="story-photo story-photo-main">
+          <img class="story-img-main" src="/images/clinic-interior.webp" alt="Illustrative placeholder image — not an actual clinic or patient photo" width="640" height="704" loading="lazy">
+          <span class="media-tag">Illustrative placeholder</span>
+        </figure>
+        <figure class="story-photo story-photo-small">
+          <img class="story-img-small" src="/images/treatment-scan.webp" alt="Illustrative placeholder image — not an actual clinic or patient photo" width="560" height="420" loading="lazy">
+          <span class="media-tag">Illustrative</span>
+        </figure>
+      </div>
+
+      <div class="story-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>About the clinic</p>
+        <h2>A neighbourhood dental clinic in <em>Mallapur</em></h2>
+        <p>Khushi Dental Clinic is located above Achireddy Sweet House, beside the Indian Oil petrol pump in Mallapur, Hyderabad. Reach us by phone, WhatsApp or the online appointment request form.</p>
+        <ul class="check-list">
+          <li><span>${icon('check')}</span>Call or WhatsApp ${primaryPhone}</li>
+          <li><span>${icon('check')}</span>Visit us at #3-4-98/231/A, Mallapur, Hyderabad 500076</li>
+          <li><span>${icon('check')}</span>Send an appointment request online at any time</li>
+          <li><span>${icon('check')}</span>Timings, dentist details and prices are [to be confirmed]</li>
+        </ul>
+        <div class="story-actions">
+          <a class="btn btn-gold" href="/about">More about the clinic ${icon('arrow-right')}</a>
+          <a class="btn btn-ghost" href="/contact">Contact & directions</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section steps-section">
     <div class="container">
       ${sectionHead({
         eyebrow: 'Appointments',
@@ -131,7 +207,7 @@ export function renderHome({ db, origin = '' }) {
           <span class="step-num">1</span>
           <div>
             <h3>Contact the clinic</h3>
-            <p>Call ${formatPhoneDisplay(s.phonePrimary)}, message us on WhatsApp, or fill in the online appointment request form.</p>
+            <p>Call ${primaryPhone}, message us on WhatsApp, or fill in the online appointment request form.</p>
           </div>
         </li>
         <li>
@@ -149,6 +225,10 @@ export function renderHome({ db, origin = '' }) {
           </div>
         </li>
       </ol>
+      <div class="steps-actions">
+        <a class="btn btn-lg" href="/book">${icon('calendar')} Request an appointment</a>
+        <a class="hero-call" href="${telLink(s.phonePrimary)}">${icon('phone')} Or call ${primaryPhone}</a>
+      </div>
     </div>
   </section>
 
@@ -161,7 +241,7 @@ export function renderHome({ db, origin = '' }) {
         <div class="faq-cta">
           <div class="faq-cta-copy">
             <span class="faq-cta-icon">${icon('whatsapp')}</span>
-            <div><strong>Ask us on WhatsApp</strong><small>Message ${formatPhoneDisplay(s.phonePrimary)}</small></div>
+            <div><strong>Ask us on WhatsApp</strong><small>Message ${primaryPhone}</small></div>
           </div>
           <a class="btn" data-wa href="${waLink(s, 'Hi Khushi Dental Clinic, I have a question: ')}" data-wa-msg="Hi Khushi Dental Clinic, I have a question: " target="_blank" rel="noopener">${icon('whatsapp')} Message the clinic ${icon('arrow-up-right')}</a>
         </div>
@@ -208,7 +288,7 @@ export function renderHome({ db, origin = '' }) {
         </ul>
         <div class="location-actions">
           <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(s.mapQuery)}">${icon('map-pin')} Get directions</a>
-          <a class="btn" href="/contact">Contact page ${icon('arrow-right')}</a>
+          <a class="btn btn-outline" href="/contact">Contact page ${icon('arrow-right')}</a>
         </div>
       </div>
       <div class="map-card">
@@ -227,7 +307,7 @@ export function renderHome({ db, origin = '' }) {
   return layout({
     db,
     title: 'Khushi Dental Clinic, Mallapur, Hyderabad',
-    description: `Khushi Dental Clinic, Mallapur, Hyderabad. Call or WhatsApp ${formatPhoneDisplay(s.phonePrimary)} to request an appointment. Clinic timings, dentist details and prices: [to be confirmed].`,
+    description: `Khushi Dental Clinic, Mallapur, Hyderabad. Call or WhatsApp ${primaryPhone} to request an appointment. Clinic timings, dentist details and prices: [to be confirmed].`,
     active: 'home',
     origin,
     path: '/',

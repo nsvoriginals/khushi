@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { ctaBand, layout, pageHero, telLink, waLink } from './layout.js';
+import { DEFAULT_WA_MESSAGE, ctaBand, hasPublishedPosts, layout, pageHero, telLink, waLink } from './layout.js';
 import { doctorNote, faqList, mapEmbed, sectionHead, serviceCard } from './components.js';
 import { escapeHtml, formatPhoneDisplay } from '../lib/util.js';
 
@@ -8,6 +8,31 @@ import { escapeHtml, formatPhoneDisplay } from '../lib/util.js';
 // ---------------------------------------------------------------------------
 export function renderAbout({ db, origin = '' }) {
   const s = db.settings;
+  const doctors = Array.isArray(db.doctors) ? db.doctors : [];
+  const primaryPhone = formatPhoneDisplay(s.phonePrimary);
+
+  const doctorCards = doctors
+    .map((doc) => {
+      const media = doc.image
+        ? `<figure class="doctor-photo">
+            <img src="${escapeHtml(doc.image)}" alt="Illustrative placeholder image — not an actual dentist or clinic photo" width="560" height="448" loading="lazy">
+            <span class="media-tag">Illustrative placeholder</span>
+          </figure>`
+        : `<div class="doctor-photo doctor-photo-empty">
+            <span class="doctor-monogram" aria-hidden="true">${icon('tooth')}</span>
+            <span class="media-tag">Illustrative placeholder</span>
+          </div>`;
+      return `<article class="doctor-card">
+        ${media}
+        <div class="doctor-body">
+          <span class="doctor-role">Dentist profile</span>
+          <h3>${escapeHtml(doc.name || 'Dentist [to be confirmed]')}</h3>
+          <p class="doctor-qual">${icon('shield')} <span>Qualifications: ${escapeHtml(doc.qualifications || '[to be confirmed]')}</span></p>
+          <p class="doctor-note">Role and experience: ${escapeHtml(doc.role || '[to be confirmed]')}. Profile details are [to be confirmed] until the clinic confirms them.</p>
+        </div>
+      </article>`;
+    })
+    .join('');
 
   const body = `
   ${pageHero({
@@ -15,19 +40,42 @@ export function renderAbout({ db, origin = '' }) {
     title: 'About Khushi Dental Clinic',
     intro: 'Khushi Dental Clinic is a dental clinic in Mallapur, Hyderabad. Call, WhatsApp or send an appointment request online.',
     crumbs: [['Home', '/'], ['About us', null]],
+    actions: `<a class="btn btn-gold btn-lg" href="/book">${icon('calendar')} Request an appointment</a>
+      <a class="btn btn-ghost btn-lg" href="/contact">Contact & directions</a>`,
   })}
 
   <section class="section about-story">
-    <div class="container split-grid">
-      <div class="prose">
-        <p class="eyebrow"><span class="eyebrow-dot"></span>Clinic information</p>
-        <h2>Dental care in Mallapur, Hyderabad</h2>
-        <p>Khushi Dental Clinic is located at ${escapeHtml(s.addressLine1)}, ${escapeHtml(s.addressLine2)}, ${escapeHtml(s.city)}, ${escapeHtml(s.state)} ${escapeHtml(s.pincode)}.</p>
-        <p>For appointments or questions, call <a href="${telLink(s.phonePrimary)}">${formatPhoneDisplay(s.phonePrimary)}</a>, message us on WhatsApp, or email <a href="mailto:${escapeHtml(s.email)}">${escapeHtml(s.email)}</a>.</p>
-        <p>Clinic timings, availability, dentist names and qualifications, and treatment details and prices are [to be confirmed]. Please contact the clinic and we will share confirmed information.</p>
-        ${doctorNote()}
+    <div class="container about-grid">
+      <div class="about-media">
+        <figure class="about-img-main">
+          <img src="/images/clinic-interior.webp" alt="Illustrative placeholder image — not an actual clinic or patient photo" width="640" height="704" loading="lazy">
+          <span class="media-tag">Illustrative placeholder</span>
+        </figure>
+        <figure class="about-img-small">
+          <img src="/images/treatment-scan.webp" alt="Illustrative placeholder image — not an actual clinic or patient photo" width="520" height="390" loading="lazy">
+          <span class="media-tag">Illustrative</span>
+        </figure>
       </div>
 
+      <div class="about-copy prose">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Clinic information</p>
+        <h2>Dental care in <em>Mallapur</em>, Hyderabad</h2>
+        <p>Khushi Dental Clinic is located at ${escapeHtml(s.addressLine1)}, ${escapeHtml(s.addressLine2)}, ${escapeHtml(s.city)}, ${escapeHtml(s.state)} ${escapeHtml(s.pincode)}.</p>
+        <p>For appointments or questions, call <a href="${telLink(s.phonePrimary)}">${primaryPhone}</a>, message us on WhatsApp, or email <a href="mailto:${escapeHtml(s.email)}">${escapeHtml(s.email)}</a>.</p>
+        <p>Clinic timings, availability, dentist names and qualifications, and treatment details and prices are [to be confirmed]. Please contact the clinic and we will share confirmed information.</p>
+        <div class="placeholder-note">
+          <p><strong>Not yet confirmed:</strong> clinic timings, availability, dentist names and qualifications, and treatment prices are [to be confirmed].</p>
+        </div>
+        <div class="about-actions">
+          <a class="btn" href="/book">${icon('calendar')} Request an appointment</a>
+          <a class="btn btn-outline" href="/contact">Contact the clinic ${icon('arrow-right')}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section about-details">
+    <div class="container">
       <aside class="hero-facts" aria-label="Confirmed clinic details">
         <h2>Clinic details</h2>
         <dl class="facts-list">
@@ -41,7 +89,7 @@ export function renderAbout({ db, origin = '' }) {
           </div>
           <div>
             <dt>Phone</dt>
-            <dd><a href="${telLink(s.phonePrimary)}">${formatPhoneDisplay(s.phonePrimary)}</a></dd>
+            <dd><a href="${telLink(s.phonePrimary)}">${primaryPhone}</a></dd>
           </div>
           <div>
             <dt>Other numbers</dt>
@@ -49,6 +97,10 @@ export function renderAbout({ db, origin = '' }) {
               <a href="${telLink(s.phoneSecondary)}">${formatPhoneDisplay(s.phoneSecondary)}</a><br>
               <a href="${telLink(s.phoneTertiary)}">${formatPhoneDisplay(s.phoneTertiary)}</a>
             </dd>
+          </div>
+          <div>
+            <dt>WhatsApp</dt>
+            <dd><a data-wa href="${waLink(s)}" data-wa-msg="${escapeHtml(DEFAULT_WA_MESSAGE)}" target="_blank" rel="noopener">${primaryPhone}</a></dd>
           </div>
           <div>
             <dt>Email</dt>
@@ -71,6 +123,26 @@ export function renderAbout({ db, origin = '' }) {
     </div>
   </section>
 
+  ${
+    doctors.length
+      ? `<section class="section team-section">
+          <div class="container">
+            ${sectionHead({
+              eyebrow: 'Our dentists',
+              title: 'Dentist profiles',
+              text: 'Dentist names, qualifications and experience are [to be confirmed]. Profiles below are placeholders until the clinic confirms them.',
+              linkHref: '/contact',
+              linkLabel: 'Contact the clinic',
+            })}
+            <div class="team-grid">
+              ${doctorCards}
+            </div>
+            ${doctorNote()}
+          </div>
+        </section>`
+      : ''
+  }
+
   <section class="section">
     <div class="container">
       ${sectionHead({
@@ -80,7 +152,7 @@ export function renderAbout({ db, origin = '' }) {
         linkHref: '/contact',
         linkLabel: 'Contact & directions',
       })}
-      <div class="map-card">
+      <div class="map-card map-card-wide">
         ${mapEmbed(s)}
         <span class="map-label map-label-static">
           <span class="map-label-icon">${icon('tooth')}</span>
@@ -95,7 +167,7 @@ export function renderAbout({ db, origin = '' }) {
   return layout({
     db,
     title: 'About Us — Khushi Dental Clinic, Mallapur, Hyderabad',
-    description: `About Khushi Dental Clinic, ${s.addressLine2}, ${s.city}. Call or WhatsApp ${formatPhoneDisplay(s.phonePrimary)}. Timings, dentist details and prices: [to be confirmed].`,
+    description: `About Khushi Dental Clinic, ${s.addressLine2}, ${s.city}. Call or WhatsApp ${primaryPhone}. Timings, dentist details and prices: [to be confirmed].`,
     active: 'about',
     origin,
     path: '/about',
@@ -126,12 +198,16 @@ export function renderServices({ db, origin = '' }) {
     },
   ];
 
+  const askWaMsg = 'Hi Khushi Dental Clinic, I am not sure which treatment I need. Can I share my concern?';
+
   const body = `
   ${pageHero({
     eyebrow: 'Treatments',
     title: 'Dental treatments at Khushi Dental Clinic',
     intro: 'Treatment details, durations and prices are [to be confirmed]. Contact the clinic to ask about any treatment.',
     crumbs: [['Home', '/'], ['Services', null]],
+    actions: `<a class="btn btn-gold btn-lg" href="/book">${icon('calendar')} Request an appointment</a>
+      <a class="btn btn-ghost btn-lg" data-wa href="${waLink(s, askWaMsg)}" data-wa-msg="${escapeHtml(askWaMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask on WhatsApp</a>`,
   })}
 
   <section class="section services-page">
@@ -155,8 +231,8 @@ export function renderServices({ db, origin = '' }) {
         text: 'Share what you are experiencing and the clinic team will help you arrange an appointment. Treatment details are [to be confirmed].',
       })}
       <div class="help-actions">
-        <a class="btn btn-lg" data-wa href="${waLink(s, 'Hi Khushi Dental Clinic, I am not sure which treatment I need. Can I share my concern?')}" data-wa-msg="Hi Khushi Dental Clinic, I am not sure which treatment I need. Can I share my concern?" target="_blank" rel="noopener">${icon('whatsapp')} Ask on WhatsApp</a>
-        <a class="btn btn-lg" href="/book">Request an appointment ${icon('arrow-right')}</a>
+        <a class="btn btn-whatsapp btn-lg" data-wa href="${waLink(s, askWaMsg)}" data-wa-msg="${escapeHtml(askWaMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask on WhatsApp</a>
+        <a class="btn btn-ghost btn-lg" href="/book">Request an appointment ${icon('arrow-right')}</a>
         <a class="hero-call" href="${telLink(s.phonePrimary)}">${icon('phone')} Or call ${formatPhoneDisplay(s.phonePrimary)}</a>
       </div>
     </div>
@@ -213,7 +289,7 @@ export function renderGallery({ db, origin = '' }) {
       <div class="gallery-masonry" id="galleryMasonry">
         ${items
           .map(
-            (g, i) => `<a class="gallery-tile" href="${escapeHtml(g.image)}" data-category="${escapeHtml(g.category)}" data-lightbox data-image="${escapeHtml(g.image)}" data-title="${escapeHtml(g.title)}" data-label="${escapeHtml(g.category)}" aria-label="Open image: ${escapeHtml(g.title)}">
+            (g) => `<a class="gallery-tile" href="${escapeHtml(g.image)}" data-category="${escapeHtml(g.category)}" data-lightbox data-image="${escapeHtml(g.image)}" data-title="${escapeHtml(g.title)}" data-label="${escapeHtml(g.category)}" aria-label="Open image: ${escapeHtml(g.title)}">
               <img src="${escapeHtml(g.image)}" alt="Illustrative placeholder image — not an actual clinic or patient photo" loading="lazy" width="700" height="525">
               <span class="gallery-tile-caption">
                 <span class="gallery-badge">${escapeHtml(g.category)}</span>
@@ -269,9 +345,9 @@ export function renderNotFound({ db, origin = '', path = '/', status = 404, mess
       <h1>${notFound ? 'This page could not be found' : 'Something went wrong on our side'}</h1>
       <p class="lead">${escapeHtml(message || 'The link may be old, or the page may have moved. Use the links below to get back on track, or contact the clinic.')}</p>
       <div class="notfound-actions">
-        <a class="btn btn-lg" href="/">Back to home ${icon('arrow-right')}</a>
-        <a class="btn btn-lg" data-wa href="${waLink(s)}" data-wa-msg="Hi Khushi Dental Clinic, I need some help." target="_blank" rel="noopener">${icon('whatsapp')} WhatsApp us</a>
-        <a class="btn btn-lg" href="${telLink(s.phonePrimary)}">${icon('phone')} Call ${formatPhoneDisplay(s.phonePrimary)}</a>
+        <a class="btn btn-gold btn-lg" href="/">Back to home ${icon('arrow-right')}</a>
+        <a class="btn btn-ghost btn-lg" data-wa href="${waLink(s)}" data-wa-msg="Hi Khushi Dental Clinic, I need some help." target="_blank" rel="noopener">${icon('whatsapp')} WhatsApp us</a>
+        <a class="btn btn-ghost btn-lg" href="${telLink(s.phonePrimary)}">${icon('phone')} Call ${formatPhoneDisplay(s.phonePrimary)}</a>
       </div>
       <div class="notfound-links">
         <span>Popular pages:</span>
@@ -279,7 +355,7 @@ export function renderNotFound({ db, origin = '', path = '/', status = 404, mess
         <a href="/book">Request an appointment</a>
         <a href="/gallery">Gallery</a>
         <a href="/contact">Contact</a>
-        <a href="/blog">Blog</a>
+        ${hasPublishedPosts(db) ? '<a href="/blog">Blog</a>' : ''}
       </div>
     </div>
   </section>`;

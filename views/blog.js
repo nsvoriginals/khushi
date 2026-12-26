@@ -62,6 +62,7 @@ export function renderBlog({ db, origin = '', path = '/blog' }) {
     origin,
     path,
     body,
+    noindex: posts.length === 0,
   });
 }
 
@@ -97,6 +98,7 @@ export function renderBlogPost({ db, post, related = [], origin = '', path = '' 
       <div class="post-body">
         <figure class="post-cover">
           <img src="${escapeHtml(post.image)}" alt="Illustrative placeholder image — not an actual clinic or patient photo" width="1200" height="640" loading="lazy">
+          <span class="media-tag">Illustrative placeholder</span>
         </figure>
         ${renderRichText(post.content || '')}
         <div class="post-disclaimer">
@@ -106,13 +108,13 @@ export function renderBlogPost({ db, post, related = [], origin = '', path = '' 
       </div>
 
       <aside class="post-aside" aria-label="Contact the clinic">
-        <div class="booking-card">
+        <div class="booking-card-dark">
           <p class="eyebrow"><span class="eyebrow-dot"></span>Questions?</p>
           <h2>Talk to the clinic</h2>
           <p>Call or WhatsApp the clinic to ask about treatment details, timings and prices. These are [to be confirmed].</p>
           <div class="help-actions booking-card-actions">
-            <a class="btn" href="/book">${icon('calendar')} Request an appointment</a>
-            <a class="btn" data-wa href="${waLink(s, waMsg)}" data-wa-msg="${escapeHtml(waMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask on WhatsApp</a>
+            <a class="btn btn-gold" href="/book">${icon('calendar')} Request an appointment</a>
+            <a class="btn btn-ghost" data-wa href="${waLink(s, waMsg)}" data-wa-msg="${escapeHtml(waMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask on WhatsApp</a>
           </div>
           <a class="aside-call" href="${telLink(s.phonePrimary)}">${icon('phone')} Call ${formatPhoneDisplay(s.phonePrimary)}</a>
         </div>

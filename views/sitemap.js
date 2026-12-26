@@ -11,6 +11,7 @@ function xmlEscape(value = '') {
 
 export function renderSitemap({ db, origin = '' }) {
   const today = todayIST();
+  const publishedPosts = db.blog.filter((p) => p.published);
   const urls = [
     { loc: '/', priority: '1.0', changefreq: 'weekly', lastmod: today },
     { loc: '/services', priority: '0.9', changefreq: 'weekly', lastmod: today },
@@ -18,14 +19,12 @@ export function renderSitemap({ db, origin = '' }) {
     { loc: '/about', priority: '0.7', changefreq: 'monthly', lastmod: today },
     { loc: '/contact', priority: '0.7', changefreq: 'monthly', lastmod: today },
     { loc: '/gallery', priority: '0.6', changefreq: 'monthly', lastmod: today },
-    { loc: '/blog', priority: '0.6', changefreq: 'weekly', lastmod: today },
+    ...(publishedPosts.length ? [{ loc: '/blog', priority: '0.6', changefreq: 'weekly', lastmod: today }] : []),
   ];
   db.services
     .filter((s) => s.active)
     .forEach((s) => urls.push({ loc: `/services/${s.slug}`, priority: '0.8', changefreq: 'monthly', lastmod: today }));
-  db.blog
-    .filter((p) => p.published)
-    .forEach((p) => urls.push({ loc: `/blog/${p.slug}`, priority: '0.6', changefreq: 'monthly', lastmod: p.date || today }));
+  publishedPosts.forEach((p) => urls.push({ loc: `/blog/${p.slug}`, priority: '0.6', changefreq: 'monthly', lastmod: p.date || today }));
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

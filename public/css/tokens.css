@@ -1,35 +1,73 @@
 /* ==========================================================================
    Khushi Dental Clinic — shared design tokens
-   Colours, font and scales are defined here once and used everywhere.
+   Gold-on-night theme: near-black, off-white, gold and brown.
+   Headings: Fraunces. Body and UI: Manrope.
    ========================================================================== */
 
 @font-face {
-  font-family: "Plus Jakarta Sans";
+  font-family: "Fraunces";
   font-style: normal;
-  font-weight: 200 800;
+  font-weight: 300 900;
   font-display: swap;
-  src: url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  src: url("/fonts/fraunces-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: italic;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("/fonts/fraunces-italic-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/manrope-latin.woff2") format("woff2");
 }
 
 :root {
   /* Core palette */
-  --color-bg: #FFFFFF;
-  --color-text: #222222;
-  --color-button: #8A5D17;
-  --color-button-text: #FFFFFF;
-  --color-accent: #AC8753;
+  --night: #0D0B09;
+  --night-2: #14100C;
+  --night-3: #1D1712;
+  --cream: #FBFAF8;
+  --cream-2: #F3EEE7;
+  --cream-3: #E9E2D8;
+  --paper: #FFFFFF;
+  --gold: #E49B28;
+  --gold-soft: #F1C57E;
+  --gold-deep: #B97A18;
+  --brown: #8A5D17;
+  --brown-deep: #6E4810;
+  --gold-wash: #FBF1E1;
 
-  /* Supporting neutrals and states */
-  --color-muted: #5B5650;
-  --color-border: #DED8CF;
-  --color-border-strong: #9A8B77;
-  --color-error: #9E2A2B;
-  --color-overlay: rgba(34, 34, 34, 0.55);
+  /* Text on light and dark surfaces */
+  --ink: #1B1510;
+  --ink-soft: #4E4338;
+  --ink-muted: #76695C;
+  --cream-muted: rgba(251, 250, 248, 0.72);
+  --cream-faint: rgba(251, 250, 248, 0.52);
+
+  /* Hairlines */
+  --line-light: rgba(27, 21, 16, 0.12);
+  --line-light-strong: rgba(27, 21, 16, 0.24);
+  --line-dark: rgba(251, 250, 248, 0.12);
+  --line-dark-strong: rgba(251, 250, 248, 0.24);
+  --gold-line: rgba(228, 155, 40, 0.36);
+
+  /* States */
+  --error: #A3302B;
+  --error-dark: #FF9C8B;
 
   /* Typography */
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font: var(--font-sans);
   --text-base: 16px;
+  --text-sm: 14px;
   --text-lg: 18px;
   --text-xl: 20px;
   --text-2xl: 24px;
@@ -39,8 +77,8 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
-  --leading-base: 1.6;
-  --leading-heading: 1.2;
+  --leading-base: 1.65;
+  --leading-heading: 1.08;
 
   /* Spacing and layout */
   --space-1: 4px;
@@ -53,30 +91,45 @@
   --space-8: 40px;
   --space-9: 48px;
   --space-10: 64px;
-  --radius-sm: 4px;
-  --radius: 8px;
-  --radius-lg: 12px;
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
   --container: 1180px;
-  --header-z: 50;
+  --header-z: 60;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --shadow-soft: 0 24px 60px -38px rgba(13, 11, 9, 0.35);
+  --shadow-dark: 0 30px 80px -30px rgba(0, 0, 0, 0.7);
 
-  /* Shared admin aliases (kept on the same palette) */
-  --bg: var(--color-bg);
-  --card: var(--color-bg);
-  --ink: var(--color-text);
-  --ink-soft: var(--color-text);
-  --muted: var(--color-muted);
-  --line: var(--color-border);
-  --line-2: var(--color-border-strong);
-  --teal: var(--color-button);
-  --teal-soft: var(--color-bg);
-  --gold: var(--color-accent);
-  --coral: var(--color-accent);
-  --danger: var(--color-error);
-  --wa: var(--color-button);
-  --blue: var(--color-button);
-  --purple: var(--color-accent);
-  --sidebar: var(--color-bg);
-  --sidebar-2: var(--color-bg);
-  --display: var(--font-sans);
+  /* Staff dashboard compatibility tokens (light surfaces) */
+  --color-bg: #FBFAF8;
+  --color-text: #1B1510;
+  --color-button: #8A5D17;
+  --color-button-text: #FFFFFF;
+  --color-accent: #E49B28;
+  --color-muted: #76695C;
+  --color-border: #E5DED5;
+  --color-border-strong: #C6BBAD;
+  --color-error: #A3302B;
+  --color-overlay: rgba(13, 11, 9, 0.62);
+
+  /* Legacy aliases mapped to the same palette */
+  --bg: var(--cream);
+  --card: var(--paper);
+  --muted: var(--ink-muted);
+  --line: var(--line-light);
+  --line-2: var(--line-light-strong);
+  --teal: var(--brown);
+  --teal-deep: var(--brown-deep);
+  --teal-soft: var(--gold-wash);
+  --coral: var(--gold);
+  --danger: var(--error);
+  --wa: var(--brown);
+  --blue: var(--brown);
+  --purple: var(--gold-deep);
+  --sidebar: var(--night);
+  --sidebar-2: var(--night-2);
+  --display: var(--font-heading);
   --shadow: none;
 }
