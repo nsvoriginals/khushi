@@ -888,17 +888,22 @@
 /* ---------- Location & map ---------- */
 .location-section {
   border-top: 1px solid var(--line-light);
-  background: var(--cream);
+  border-bottom: 1px solid var(--line-light);
+  background: var(--cream-2);
 }
 
 .location-grid {
   display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  gap: clamp(28px, 5vw, 64px);
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: clamp(28px, 5vw, 60px);
   align-items: center;
 }
 
 .location-info {
+  min-width: 0;
+}
+
+.location-map {
   min-width: 0;
 }
 

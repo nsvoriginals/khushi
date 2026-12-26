@@ -1,6 +1,6 @@
 import { icon } from './icons.js';
 import { DEFAULT_WA_MESSAGE, ctaBand, layout, telLink, waLink } from './layout.js';
-import { faqList, mapEmbed, sectionHead, serviceCard } from './components.js';
+import { costRow, doctorCard, doctorTeamAside, faqList, mapShowcase, sectionHead, serviceCard } from './components.js';
 import { escapeHtml, formatPhoneDisplay } from '../lib/util.js';
 
 // Confirmed-only answers. Anything unconfirmed stays an explicit placeholder.
@@ -58,6 +58,9 @@ export function renderHome({ db, origin = '' }) {
   });
   const hourPlaceholder = s.hoursWeekday || '[to be confirmed]';
   const primaryPhone = formatPhoneDisplay(s.phonePrimary);
+  const doctors = Array.isArray(db.doctors) ? db.doctors : [];
+  const costServices = activeServices.slice(0, 6);
+  const askCostMsg = 'Hi Khushi Dental Clinic, I would like to ask about treatment costs.';
 
   const faqSchema = {
     '@context': 'https://schema.org',
@@ -164,6 +167,57 @@ export function renderHome({ db, origin = '' }) {
     </div>
   </section>
 
+  <section class="section cost-section" id="treatment-costs">
+    <div class="container cost-grid">
+      <div class="cost-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Treatment costs</p>
+        <h2>Clear answers about <em>treatment cost</em></h2>
+        <p class="lead">Treatment prices at Khushi Dental Clinic are [to be confirmed]. Tell the clinic which treatment you are considering and ask about the cost involved.</p>
+        <ul class="cost-points">
+          <li>
+            <span class="cost-point-icon">${icon('receipt')}</span>
+            <div>
+              <strong>Price for each treatment</strong>
+              <small>All treatment prices are [to be confirmed] until the clinic shares them.</small>
+            </div>
+          </li>
+          <li>
+            <span class="cost-point-icon">${icon('shield')}</span>
+            <div>
+              <strong>No payment collected online</strong>
+              <small>This website only collects appointment requests — no online payment is taken.</small>
+            </div>
+          </li>
+          <li>
+            <span class="cost-point-icon">${icon('whatsapp')}</span>
+            <div>
+              <strong>Ask before you visit</strong>
+              <small>Call or WhatsApp the clinic to ask about the treatment you need.</small>
+            </div>
+          </li>
+        </ul>
+        <div class="cost-actions">
+          <a class="btn btn-gold" data-wa href="${waLink(s, askCostMsg)}" data-wa-msg="${escapeHtml(askCostMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask about cost on WhatsApp</a>
+          <a class="btn btn-outline" href="/services">All ${activeServices.length} treatments ${icon('arrow-right')}</a>
+        </div>
+      </div>
+
+      <div class="cost-panel">
+        <div class="cost-panel-head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>Price guide</p>
+            <h3>Treatment cost overview</h3>
+          </div>
+          <span class="cost-status">Prices [to be confirmed]</span>
+        </div>
+        <ul class="cost-list">
+          ${costServices.map((svc) => costRow(svc)).join('')}
+        </ul>
+        <p class="cost-panel-note">${icon('receipt')} <span>Treatment prices and payment options are [to be confirmed]. Contact the clinic for a confirmed answer about the treatment you need.</span></p>
+      </div>
+    </div>
+  </section>
+
   <section class="story-band">
     <div class="container story-grid">
       <div class="story-media">
@@ -194,6 +248,26 @@ export function renderHome({ db, origin = '' }) {
       </div>
     </div>
   </section>
+
+  ${
+    doctors.length
+      ? `<section class="section team-section home-team" id="dentists">
+          <div class="container">
+            ${sectionHead({
+              eyebrow: 'Our dentists',
+              title: 'Meet the dental team',
+              text: 'Dentist names, qualifications and experience are [to be confirmed]. The portraits below are illustrative placeholders — not photos of the clinic’s dentists.',
+              linkHref: '/about',
+              linkLabel: 'More about the clinic',
+            })}
+            <div class="team-grid team-grid-with-aside">
+              ${doctors.map((doc, i) => doctorCard(doc, i)).join('')}
+              ${doctorTeamAside(db)}
+            </div>
+          </div>
+        </section>`
+      : ''
+  }
 
   <section class="section steps-section">
     <div class="container">
@@ -291,13 +365,8 @@ export function renderHome({ db, origin = '' }) {
           <a class="btn btn-outline" href="/contact">Contact page ${icon('arrow-right')}</a>
         </div>
       </div>
-      <div class="map-card">
-        ${mapEmbed(s)}
-        <a class="map-label" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s.mapQuery)}">
-          <span class="map-label-icon">${icon('tooth')}</span>
-          <span><strong>${escapeHtml(s.clinicName)}</strong><small>${escapeHtml(s.addressLine2)}, ${escapeHtml(s.area)}</small></span>
-          ${icon('arrow-up-right')}
-        </a>
+      <div class="location-map">
+        ${mapShowcase(s)}
       </div>
     </div>
   </section>

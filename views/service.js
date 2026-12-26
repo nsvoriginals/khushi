@@ -7,7 +7,9 @@ export function renderServiceDetail({ db, service, related = [], origin = '', pa
   const s = db.settings;
   const svc = service;
   const waMsg = `Hi Khushi Dental Clinic, I would like to ask about ${svc.name}.`;
+  const costMsg = `Hi Khushi Dental Clinic, I would like to ask about the cost of ${svc.name}.`;
   const waHref = waLink(s, waMsg);
+  const costHref = waLink(s, costMsg);
   const primaryPhone = formatPhoneDisplay(s.phonePrimary);
 
   const breadcrumbSchema = {
@@ -111,13 +113,22 @@ export function renderServiceDetail({ db, service, related = [], origin = '', pa
     <div class="container split-grid">
       <div class="prose svc-main">
         ${detailBlocks}
+        <div class="svc-block svc-cost-block">
+          <p class="eyebrow"><span class="eyebrow-dot"></span>Cost &amp; next step</p>
+          <h2>What will ${escapeHtml(svc.name)} cost?</h2>
+          <p>Treatment prices at Khushi Dental Clinic are [to be confirmed]. Ask the clinic about the cost of ${escapeHtml(svc.name)} and the details of your treatment. No payment is collected on this website.</p>
+          <div class="svc-cost-actions">
+            <a class="btn btn-gold" data-wa href="${costHref}" data-wa-msg="${escapeHtml(costMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask about cost</a>
+            <a class="btn btn-outline" href="/book?treatment=${encodeURIComponent(svc.id)}">${icon('calendar')} Request this treatment</a>
+          </div>
+        </div>
       </div>
 
       <aside class="svc-aside" aria-label="Request this treatment">
         <div class="booking-card-dark">
-          <p class="eyebrow"><span class="eyebrow-dot"></span>Request an appointment</p>
-          <h2>${escapeHtml(svc.name)}</h2>
-          <p>Send a request with your preferred date and time of day. The clinic will contact you to confirm.</p>
+          <p class="eyebrow"><span class="eyebrow-dot"></span>Plan your visit</p>
+          <h2>Request this treatment</h2>
+          <p>Send a request for ${escapeHtml(svc.name)} with your preferred date and time of day. The clinic will contact you to confirm.</p>
           <dl class="facts-list">
             <div>
               <dt>Price</dt>
@@ -138,7 +149,7 @@ export function renderServiceDetail({ db, service, related = [], origin = '', pa
           </dl>
           <div class="help-actions booking-card-actions">
             <a class="btn btn-gold btn-lg" href="/book?treatment=${encodeURIComponent(svc.id)}">${icon('calendar')} Request this treatment</a>
-            <a class="btn btn-ghost" data-wa href="${waHref}" data-wa-msg="${escapeHtml(waMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask on WhatsApp</a>
+            <a class="btn btn-ghost" data-wa href="${costHref}" data-wa-msg="${escapeHtml(costMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask about cost</a>
           </div>
           <a class="aside-call" href="${telLink(s.phonePrimary)}">${icon('phone')} Call ${primaryPhone}</a>
           <p class="booking-fineprint">Appointment requests are reviewed by the clinic. Online payment is not collected on this website.</p>

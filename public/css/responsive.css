@@ -376,7 +376,10 @@
   .contact-grid,
   .booking-layout,
   .svc-body .split-grid,
-  .post-layout {
+  .post-layout,
+  .cost-grid,
+  .about-details-grid,
+  .about-treatments-grid {
     grid-template-columns: 1fr;
   }
 
@@ -396,6 +399,20 @@
 
   .team-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .team-grid-with-aside .team-aside-card {
+    grid-column: 1 / -1;
+  }
+
+  .team-grid-with-aside .team-aside-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .team-grid-with-aside .team-aside-actions .btn {
+    flex: 1 1 200px;
+    width: auto;
   }
 
   .blog-grid {
@@ -421,12 +438,21 @@
     gap: 24px;
   }
 
-  .map-frame {
+  .map-canvas {
     height: 360px;
   }
 
-  .map-card-wide .map-frame {
+  .map-card-wide .map-canvas {
     height: 390px;
+  }
+
+  .map-landmarks {
+    grid-template-columns: 1fr;
+  }
+
+  .map-landmarks li + li {
+    border-top: 1px solid var(--line-light);
+    border-left: 0;
   }
 
   .help-band .section-head {
@@ -503,6 +529,10 @@
   }
 
   .booking-aside {
+    grid-template-columns: 1fr;
+  }
+
+  .cost-list-2col {
     grid-template-columns: 1fr;
   }
 }
@@ -642,6 +672,27 @@
     grid-template-columns: 1fr;
   }
 
+  .team-grid-with-aside .team-aside-actions {
+    flex-direction: column;
+  }
+
+  .team-grid-with-aside .team-aside-actions .btn {
+    width: 100%;
+  }
+
+  .map-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .map-toolbar-actions {
+    width: 100%;
+  }
+
+  .map-toolbar-actions .btn {
+    flex: 1 1 auto;
+  }
+
   .page-hero h1 {
     font-size: clamp(2.05rem, 9vw, 2.9rem);
   }
@@ -726,12 +777,49 @@
     border-radius: 22px;
   }
 
-  .map-frame {
+  .map-canvas {
     height: 300px;
   }
 
-  .map-card-wide .map-frame {
+  .map-card-wide .map-canvas {
     height: 320px;
+  }
+
+  .map-fallback-center {
+    transform: translateY(-24px);
+  }
+
+  .map-fallback-tag {
+    top: 10px;
+    left: 10px;
+  }
+
+  .cost-panel-head {
+    flex-wrap: wrap;
+  }
+
+  .cost-list a {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .cost-list-name {
+    flex: 1 1 calc(100% - 50px);
+  }
+
+  .cost-list-price {
+    margin-left: 45px;
+    text-align: left;
+  }
+
+  .cost-list a > .icon {
+    display: none;
+  }
+
+  .cost-actions .btn,
+  .cost-panel-foot .btn,
+  .svc-cost-actions .btn {
+    width: 100%;
   }
 
   .map-label {

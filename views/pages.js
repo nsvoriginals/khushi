@@ -1,6 +1,6 @@
 import { icon } from './icons.js';
 import { DEFAULT_WA_MESSAGE, ctaBand, hasPublishedPosts, layout, pageHero, telLink, waLink } from './layout.js';
-import { doctorNote, faqList, mapEmbed, sectionHead, serviceCard } from './components.js';
+import { costRow, doctorCard, doctorTeamAside, faqList, mapShowcase, sectionHead, serviceCard } from './components.js';
 import { escapeHtml, formatPhoneDisplay } from '../lib/util.js';
 
 // ---------------------------------------------------------------------------
@@ -9,30 +9,10 @@ import { escapeHtml, formatPhoneDisplay } from '../lib/util.js';
 export function renderAbout({ db, origin = '' }) {
   const s = db.settings;
   const doctors = Array.isArray(db.doctors) ? db.doctors : [];
+  const activeServices = db.services.filter((x) => x.active);
   const primaryPhone = formatPhoneDisplay(s.phonePrimary);
-
-  const doctorCards = doctors
-    .map((doc) => {
-      const media = doc.image
-        ? `<figure class="doctor-photo">
-            <img src="${escapeHtml(doc.image)}" alt="Illustrative placeholder image — not an actual dentist or clinic photo" width="560" height="448" loading="lazy">
-            <span class="media-tag">Illustrative placeholder</span>
-          </figure>`
-        : `<div class="doctor-photo doctor-photo-empty">
-            <span class="doctor-monogram" aria-hidden="true">${icon('tooth')}</span>
-            <span class="media-tag">Illustrative placeholder</span>
-          </div>`;
-      return `<article class="doctor-card">
-        ${media}
-        <div class="doctor-body">
-          <span class="doctor-role">Dentist profile</span>
-          <h3>${escapeHtml(doc.name || 'Dentist [to be confirmed]')}</h3>
-          <p class="doctor-qual">${icon('shield')} <span>Qualifications: ${escapeHtml(doc.qualifications || '[to be confirmed]')}</span></p>
-          <p class="doctor-note">Role and experience: ${escapeHtml(doc.role || '[to be confirmed]')}. Profile details are [to be confirmed] until the clinic confirms them.</p>
-        </div>
-      </article>`;
-    })
-    .join('');
+  const askCostMsg = 'Hi Khushi Dental Clinic, I would like to ask about treatment costs.';
+  const doctorCards = doctors.map((doc, i) => doctorCard(doc, i)).join('');
 
   const body = `
   ${pageHero({
@@ -75,7 +55,7 @@ export function renderAbout({ db, origin = '' }) {
   </section>
 
   <section class="section about-details">
-    <div class="container">
+    <div class="container about-details-grid">
       <aside class="hero-facts" aria-label="Confirmed clinic details">
         <h2>Clinic details</h2>
         <dl class="facts-list">
@@ -120,6 +100,36 @@ export function renderAbout({ db, origin = '' }) {
           </div>
         </dl>
       </aside>
+
+      <aside class="about-connect-card" aria-label="Talk to the clinic">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Talk to the clinic</p>
+        <h2>Questions before you visit?</h2>
+        <p>Call, WhatsApp or email the clinic. The team can help with appointment requests and treatment questions.</p>
+        <ul class="about-connect-list">
+          <li>
+            <a href="${telLink(s.phonePrimary)}">
+              <span class="contact-icon">${icon('phone')}</span>
+              <span><small>Call</small><strong>${primaryPhone}</strong></span>
+              ${icon('arrow-up-right')}
+            </a>
+          </li>
+          <li>
+            <a data-wa href="${waLink(s)}" data-wa-msg="${escapeHtml(DEFAULT_WA_MESSAGE)}" target="_blank" rel="noopener">
+              <span class="contact-icon">${icon('whatsapp')}</span>
+              <span><small>WhatsApp</small><strong>Message the clinic</strong></span>
+              ${icon('arrow-up-right')}
+            </a>
+          </li>
+          <li>
+            <a href="mailto:${escapeHtml(s.email)}">
+              <span class="contact-icon">${icon('mail')}</span>
+              <span><small>Email</small><strong>${escapeHtml(s.email)}</strong></span>
+              ${icon('arrow-up-right')}
+            </a>
+          </li>
+        </ul>
+        <a class="btn btn-gold btn-block" href="/book">${icon('calendar')} Request an appointment</a>
+      </aside>
     </div>
   </section>
 
@@ -129,21 +139,43 @@ export function renderAbout({ db, origin = '' }) {
           <div class="container">
             ${sectionHead({
               eyebrow: 'Our dentists',
-              title: 'Dentist profiles',
-              text: 'Dentist names, qualifications and experience are [to be confirmed]. Profiles below are placeholders until the clinic confirms them.',
+              title: 'Meet the dental team',
+              text: 'Dentist names, qualifications and experience are [to be confirmed]. The portraits below are illustrative placeholders — not photos of the clinic’s dentists.',
               linkHref: '/contact',
               linkLabel: 'Contact the clinic',
             })}
-            <div class="team-grid">
+            <div class="team-grid team-grid-with-aside">
               ${doctorCards}
+              ${doctorTeamAside(db)}
             </div>
-            ${doctorNote()}
           </div>
         </section>`
       : ''
   }
 
-  <section class="section">
+  <section class="section about-treatments">
+    <div class="container about-treatments-grid">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Treatments &amp; costs</p>
+        <h2>Dental treatments at Khushi Dental Clinic</h2>
+        <p class="lead">Browse the treatments listed at the clinic. Treatment details and prices are [to be confirmed].</p>
+        <div class="treatment-pills">
+          ${activeServices.map((sv) => `<a href="/services/${escapeHtml(sv.slug)}">${escapeHtml(sv.name)} ${icon('arrow-up-right')}</a>`).join('')}
+        </div>
+      </div>
+      <aside class="about-cost-card">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Treatment costs</p>
+        <h3>Ask about the cost of your treatment</h3>
+        <p>Treatment prices are [to be confirmed]. Contact the clinic to ask about the treatment you need. No payment is collected on this website.</p>
+        <div class="about-cost-actions">
+          <a class="btn btn-gold" data-wa href="${waLink(s, askCostMsg)}" data-wa-msg="${escapeHtml(askCostMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask about cost</a>
+          <a class="btn btn-ghost" href="/services">All treatments ${icon('arrow-right')}</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section about-map">
     <div class="container">
       ${sectionHead({
         eyebrow: 'Find us',
@@ -152,13 +184,7 @@ export function renderAbout({ db, origin = '' }) {
         linkHref: '/contact',
         linkLabel: 'Contact & directions',
       })}
-      <div class="map-card map-card-wide">
-        ${mapEmbed(s)}
-        <span class="map-label map-label-static">
-          <span class="map-label-icon">${icon('tooth')}</span>
-          <span><strong>${escapeHtml(s.clinicName)}</strong><small>${escapeHtml(s.addressLine1)}, ${escapeHtml(s.addressLine2)}, ${escapeHtml(s.city)} ${escapeHtml(s.pincode)}</small></span>
-        </span>
-      </div>
+      ${mapShowcase(s)}
     </div>
   </section>
 
@@ -199,6 +225,7 @@ export function renderServices({ db, origin = '' }) {
   ];
 
   const askWaMsg = 'Hi Khushi Dental Clinic, I am not sure which treatment I need. Can I share my concern?';
+  const askCostMsg = 'Hi Khushi Dental Clinic, I would like to ask about treatment costs.';
 
   const body = `
   ${pageHero({
@@ -220,6 +247,34 @@ export function renderServices({ db, origin = '' }) {
       </div>
       <p class="filter-empty" id="filterEmpty" hidden>No treatments in this category yet. Try “All”.</p>
       <p class="price-note">All treatment details and prices are [to be confirmed]. Please <a href="/contact">contact the clinic</a> to ask.</p>
+    </div>
+  </section>
+
+  <section class="section cost-section services-cost-section" id="treatment-costs">
+    <div class="container">
+      ${sectionHead({
+        eyebrow: 'Treatment costs',
+        title: 'Treatment cost overview',
+        text: 'Prices for dental treatments at Khushi Dental Clinic are [to be confirmed]. Ask the clinic about the treatment you need.',
+        linkHref: '/contact',
+        linkLabel: 'Contact the clinic',
+      })}
+      <div class="cost-panel cost-panel-wide">
+        <div class="cost-panel-head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>Price guide</p>
+            <h3>All ${active.length} treatments at a glance</h3>
+          </div>
+          <span class="cost-status">Prices [to be confirmed]</span>
+        </div>
+        <ul class="cost-list cost-list-2col">
+          ${active.map((svc) => costRow(svc)).join('')}
+        </ul>
+        <div class="cost-panel-foot">
+          <p class="cost-panel-note">${icon('receipt')} <span>Treatment prices and payment options are [to be confirmed]. No payment is collected on this website.</span></p>
+          <a class="btn btn-gold" data-wa href="${waLink(s, askCostMsg)}" data-wa-msg="${escapeHtml(askCostMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask about cost on WhatsApp</a>
+        </div>
+      </div>
     </div>
   </section>
 

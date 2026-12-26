@@ -1,6 +1,6 @@
 import { icon } from './icons.js';
 import { DEFAULT_WA_MESSAGE, ctaBand, layout, pageHero, telLink, waLink } from './layout.js';
-import { faqList, mapEmbed, sectionHead } from './components.js';
+import { faqList, mapShowcase, sectionHead } from './components.js';
 import { addDays, escapeHtml, formatPhoneDisplay, PREFERRED_TIMES, todayIST } from '../lib/util.js';
 
 function safeJson(value) {
@@ -146,13 +146,7 @@ export function renderContact({ db, origin = '' }) {
         title: 'Above Achireddy Sweet House, beside the Indian Oil petrol pump',
         text: 'Find us at #3-4-98/231/A, above Achireddy Sweet House, beside the Indian Oil petrol pump, Mallapur, Hyderabad 500076.',
       })}
-      <div class="map-card map-card-wide">
-        ${mapEmbed(s)}
-        <span class="map-label map-label-static">
-          <span class="map-label-icon">${icon('tooth')}</span>
-          <span><strong>${escapeHtml(s.clinicName)}</strong><small>${escapeHtml(s.addressLine1)}, ${escapeHtml(s.addressLine2)}, ${escapeHtml(s.city)} ${escapeHtml(s.pincode)}</small></span>
-        </span>
-      </div>
+      ${mapShowcase(s)}
     </div>
   </section>
 

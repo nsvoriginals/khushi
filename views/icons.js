@@ -45,6 +45,7 @@ const paths = {
   instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/>',
   youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9 5 3-5 3V9Z"/>',
   dot: '<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
+  receipt: '<path d="M6 3.5h12v17l-2.4-1.6L13.2 20.5 12 19.2l-1.2 1.3-2.4-1.6L6 20.5v-17Z"/><path d="M9.2 8h5.6M9.2 11.5h5.6M9.2 15h3.5"/>',
 };
 
 export function icon(name, cls = '') {
