@@ -1,0 +1,82 @@
+/* ==========================================================================
+   Khushi Dental Clinic — shared design tokens
+   Colours, font and scales are defined here once and used everywhere.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+}
+
+:root {
+  /* Core palette */
+  --color-bg: #FFFFFF;
+  --color-text: #222222;
+  --color-button: #8A5D17;
+  --color-button-text: #FFFFFF;
+  --color-accent: #AC8753;
+
+  /* Supporting neutrals and states */
+  --color-muted: #5B5650;
+  --color-border: #DED8CF;
+  --color-border-strong: #9A8B77;
+  --color-error: #9E2A2B;
+  --color-overlay: rgba(34, 34, 34, 0.55);
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: var(--font-sans);
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 32px;
+  --text-4xl: 44px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-base: 1.6;
+  --leading-heading: 1.2;
+
+  /* Spacing and layout */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --container: 1180px;
+  --header-z: 50;
+
+  /* Shared admin aliases (kept on the same palette) */
+  --bg: var(--color-bg);
+  --card: var(--color-bg);
+  --ink: var(--color-text);
+  --ink-soft: var(--color-text);
+  --muted: var(--color-muted);
+  --line: var(--color-border);
+  --line-2: var(--color-border-strong);
+  --teal: var(--color-button);
+  --teal-soft: var(--color-bg);
+  --gold: var(--color-accent);
+  --coral: var(--color-accent);
+  --danger: var(--color-error);
+  --wa: var(--color-button);
+  --blue: var(--color-button);
+  --purple: var(--color-accent);
+  --sidebar: var(--color-bg);
+  --sidebar-2: var(--color-bg);
+  --display: var(--font-sans);
+  --shadow: none;
+}

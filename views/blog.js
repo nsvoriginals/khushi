@@ -1,15 +1,15 @@
 import { icon } from './icons.js';
 import { ctaBand, layout, pageHero, telLink, waLink } from './layout.js';
 import { sectionHead } from './components.js';
-import { escapeHtml, formatDateNumeric, renderRichText, todayIST } from '../lib/util.js';
+import { escapeHtml, formatDateNumeric, formatPhoneDisplay, renderRichText } from '../lib/util.js';
 
 function postCard(post, i = 0) {
-  return `<article class="post-card reveal" style="--d:${(i % 3) * 80}ms">
+  return `<article class="post-card">
     <a class="post-card-media" href="/blog/${escapeHtml(post.slug)}" aria-label="Read: ${escapeHtml(post.title)}">
-      <img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" loading="lazy" width="640" height="420">
-      <span class="post-cat">${escapeHtml(post.category)}</span>
+      <img src="${escapeHtml(post.image)}" alt="Illustrative placeholder image — not an actual clinic or patient photo" loading="lazy" width="640" height="400">
     </a>
     <div class="post-card-body">
+      <span class="post-cat">${escapeHtml(post.category)}</span>
       <p class="post-meta">${escapeHtml(formatDateNumeric(post.date))} <span aria-hidden="true">·</span> ${Number(post.readMins) || 4} min read</p>
       <h3><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></h3>
       <p>${escapeHtml(post.excerpt || '')}</p>
@@ -21,85 +21,54 @@ function postCard(post, i = 0) {
 export function renderBlog({ db, origin = '', path = '/blog' }) {
   const s = db.settings;
   const posts = [...db.blog].filter((p) => p.published).sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const [featured, ...rest] = posts;
+  const waMsg = 'Hi Khushi Dental Clinic, I have a dental question: ';
 
   const body = `
   ${pageHero({
-    eyebrow: 'The Khushi blog',
-    title: 'Dental answers, minus the <em>jargon.</em>',
-    intro: 'Straight-talking guides from our dentists — what treatments really involve, what they cost, and when you can safely wait. Written for people who would rather not be lectured.',
+    eyebrow: 'Blog',
+    title: 'Khushi Dental Clinic blog',
+    intro: 'Articles from the clinic will appear here once published. Dental article content and author details are [to be confirmed].',
     crumbs: [['Home', '/'], ['Blog', null]],
   })}
 
   <section class="section blog-page">
     <div class="container">
       ${
-        featured
-          ? `<article class="featured-post reveal">
-              <a class="featured-post-media" href="/blog/${escapeHtml(featured.slug)}" aria-label="Read: ${escapeHtml(featured.title)}">
-                <img src="${escapeHtml(featured.image)}" alt="${escapeHtml(featured.title)}" width="820" height="640" fetchpriority="high">
-                <span class="post-cat">${escapeHtml(featured.category)}</span>
-              </a>
-              <div class="featured-post-copy">
-                <p class="post-meta"><span class="featured-flag">Editor’s pick</span> ${escapeHtml(formatDateNumeric(featured.date))} <span aria-hidden="true">·</span> ${Number(featured.readMins) || 4} min read</p>
-                <h2 class="display"><a href="/blog/${escapeHtml(featured.slug)}">${escapeHtml(featured.title)}</a></h2>
-                <p class="lead">${escapeHtml(featured.excerpt || '')}</p>
-                <a class="btn btn-primary" href="/blog/${escapeHtml(featured.slug)}">Read the article ${icon('arrow-right')}</a>
-              </div>
-            </article>`
-          : `<p class="empty-state">We are writing our first articles. In the meantime, WhatsApp us your dental question — we are happy to answer.</p>`
-      }
-
-      ${
-        rest.length
+        posts.length
           ? `<div class="blog-grid">
-              ${rest.map((p, i) => postCard(p, i)).join('')}
+              ${posts.map((p, i) => postCard(p, i)).join('')}
             </div>`
-          : ''
+          : `<p class="empty-state">No articles have been published yet. [to be confirmed]</p>`
       }
 
-      <div class="blog-note reveal">
+      <div class="blog-note">
         <div>
           <p class="eyebrow"><span class="eyebrow-dot"></span>Got a question?</p>
-          <h3>If you have a dental worry, we can write about it — or just answer it.</h3>
+          <h3>Contact the clinic directly</h3>
+          <p>If you have a dental question, call or WhatsApp the clinic. We will share what is confirmed.</p>
         </div>
-        <a class="btn btn-whatsapp" data-wa href="${waLink(s, 'Hi Khushi Dental Clinic, I have a dental question I would like you to write about: ')}" data-wa-msg="Hi Khushi Dental Clinic, I have a dental question I would like you to write about: " target="_blank" rel="noopener">${icon('whatsapp')} Send it on WhatsApp</a>
+        <a class="btn" data-wa href="${waLink(s, waMsg)}" data-wa-msg="${escapeHtml(waMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask on WhatsApp</a>
       </div>
     </div>
   </section>
 
-  ${ctaBand(db, { title: 'Reading is good. Getting it checked is better.', text: 'If something you read here sounds like your teeth, book a check-up. We will look, explain and quote before anything begins.' })}`;
+  ${ctaBand(db)}`;
 
   return layout({
     db,
-    title: 'Dental Blog — Honest Advice from Dentists in Mallapur, Hyderabad',
-    description: 'Practical dental health articles from the dentists at Khushi Dental Clinic, Mallapur: root canals, braces for adults, teeth whitening, kids dentistry and more.',
+    title: 'Blog — Khushi Dental Clinic, Mallapur, Hyderabad',
+    description: 'Blog of Khushi Dental Clinic, Mallapur, Hyderabad. Articles: [to be confirmed]. Call or WhatsApp the clinic with questions.',
     active: 'blog',
     origin,
     path,
     body,
-    preloadImage: featured?.image || '/images/clinic-interior.webp',
   });
 }
 
 export function renderBlogPost({ db, post, related = [], origin = '', path = '' }) {
   const s = db.settings;
-  const author = db.doctors[0] || { name: 'The Khushi dental team', role: 'Khushi Dental Clinic', image: '/images/doctor-ananya.webp' };
-  const waMsg = `Hi Khushi Dental Clinic, I read your article "${post.title}" and have a question:`;
+  const waMsg = `Hi Khushi Dental Clinic, I read "${post.title}" and have a question:`;
 
-  const articleSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: post.title,
-    description: post.excerpt,
-    image: `${origin}${post.image}`,
-    datePublished: post.date,
-    dateModified: post.date,
-    articleSection: post.category,
-    author: { '@type': 'Person', name: author.name, jobTitle: author.role },
-    publisher: { '@type': 'Organization', name: s.clinicName, logo: { '@type': 'ImageObject', url: `${origin}/favicon.svg` } },
-    mainEntityOfPage: `${origin}/blog/${post.slug}`,
-  };
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -113,45 +82,39 @@ export function renderBlogPost({ db, post, related = [], origin = '', path = '' 
   const body = `
   <article class="post-page">
     <header class="post-header">
-      <div class="container post-header-inner">
+      <div class="container">
         <nav class="crumbs" aria-label="Breadcrumb">
           <a href="/">Home</a>${icon('chevron-right')}<a href="/blog">Blog</a>${icon('chevron-right')}<span aria-current="page">${escapeHtml(post.category)}</span>
         </nav>
-        <div class="post-meta-row">
-          <span class="post-cat">${escapeHtml(post.category)}</span>
-          <span>${icon('calendar')} ${escapeHtml(formatDateNumeric(post.date))}</span>
-          <span>${icon('clock')} ${Number(post.readMins) || 4} min read</span>
-        </div>
-        <h1 class="display">${escapeHtml(post.title)}</h1>
+        <span class="post-cat">${escapeHtml(post.category)}</span>
+        <h1>${escapeHtml(post.title)}</h1>
         <p class="lead">${escapeHtml(post.excerpt || '')}</p>
-        <div class="post-byline">
-          <img src="${escapeHtml(author.image)}" alt="${escapeHtml(author.name)}" width="48" height="48" loading="lazy">
-          <div><strong>${escapeHtml(author.name)}</strong><small>${escapeHtml(author.qualifications || author.role)} ${author.experience ? `· ${escapeHtml(author.experience)} experience` : ''}</small></div>
-        </div>
+        <p class="post-meta">${icon('calendar')} ${escapeHtml(formatDateNumeric(post.date))} <span aria-hidden="true">·</span> ${icon('clock')} ${Number(post.readMins) || 4} min read</p>
       </div>
     </header>
 
-    <div class="container post-cover">
-      <img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" width="1200" height="640" fetchpriority="high">
-    </div>
-
     <div class="container post-layout">
-      <div class="post-body reveal">
+      <div class="post-body">
+        <figure class="post-cover">
+          <img src="${escapeHtml(post.image)}" alt="Illustrative placeholder image — not an actual clinic or patient photo" width="1200" height="640" loading="lazy">
+        </figure>
         ${renderRichText(post.content || '')}
         <div class="post-disclaimer">
           ${icon('shield')}
-          <p><strong>A note on medical advice.</strong> This article is general dental health information for patients in India and is not a substitute for an examination. Tooth pain, swelling or bleeding needs a dentist who can look at your mouth — book a consultation if something here sounds like you.</p>
+          <p><strong>General information only.</strong> This article is not a substitute for an examination by a dentist. For advice about your own teeth, contact the clinic.</p>
         </div>
       </div>
 
-      <aside class="post-aside" aria-label="Book a consultation">
-        <div class="booking-widget reveal">
-          <p class="eyebrow"><span class="eyebrow-dot"></span>Have a question about your own teeth?</p>
-          <h3>Reading is a good start. A check-up gives you answers.</h3>
-          <p class="widget-copy">A ₹500 consultation includes a full examination and a written plan — adjusted against treatment if you start within 30 days.</p>
-          <a class="btn btn-primary btn-block btn-lg" href="/book?treatment=svc-preventive">${icon('calendar')} Book a check-up</a>
-          <a class="btn btn-whatsapp btn-block" data-wa href="${waLink(s, waMsg)}" data-wa-msg="${escapeHtml(waMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask on WhatsApp</a>
-          <a class="widget-call" href="${telLink(s.phonePrimary)}">${icon('phone')} Or call ${escapeHtml(s.phonePrimary)}</a>
+      <aside class="post-aside" aria-label="Contact the clinic">
+        <div class="booking-card">
+          <p class="eyebrow"><span class="eyebrow-dot"></span>Questions?</p>
+          <h2>Talk to the clinic</h2>
+          <p>Call or WhatsApp the clinic to ask about treatment details, timings and prices. These are [to be confirmed].</p>
+          <div class="help-actions booking-card-actions">
+            <a class="btn" href="/book">${icon('calendar')} Request an appointment</a>
+            <a class="btn" data-wa href="${waLink(s, waMsg)}" data-wa-msg="${escapeHtml(waMsg)}" target="_blank" rel="noopener">${icon('whatsapp')} Ask on WhatsApp</a>
+          </div>
+          <a class="aside-call" href="${telLink(s.phonePrimary)}">${icon('phone')} Call ${formatPhoneDisplay(s.phonePrimary)}</a>
         </div>
       </aside>
     </div>
@@ -159,15 +122,15 @@ export function renderBlogPost({ db, post, related = [], origin = '', path = '' 
 
   ${
     related.length
-      ? `<section class="section related-posts">
+      ? `<section class="section">
           <div class="container">
             ${sectionHead({
               eyebrow: 'Keep reading',
-              title: 'More from the <em>Khushi blog.</em>',
+              title: 'More articles',
               linkHref: '/blog',
               linkLabel: 'All articles',
             })}
-            <div class="blog-grid blog-grid-related">
+            <div class="blog-grid">
               ${related.map((p, i) => postCard(p, i)).join('')}
             </div>
           </div>
@@ -175,17 +138,16 @@ export function renderBlogPost({ db, post, related = [], origin = '', path = '' 
       : ''
   }
 
-  ${ctaBand(db, { title: 'A tiny ache today is a small appointment tomorrow.', text: 'Do not wait for a toothache to become a night-time emergency. Book a check-up or message us on WhatsApp.' })}`;
+  ${ctaBand(db)}`;
 
   return layout({
     db,
     title: `${post.title} | Khushi Dental Clinic Blog`,
-    description: post.excerpt || `Dental advice from Khushi Dental Clinic, Mallapur, Hyderabad.`,
+    description: post.excerpt || 'Article from Khushi Dental Clinic, Mallapur, Hyderabad.',
     active: 'blog',
     origin,
     path,
     body,
-    jsonLd: [articleSchema, breadcrumbSchema],
-    preloadImage: post.image,
+    jsonLd: [breadcrumbSchema],
   });
 }

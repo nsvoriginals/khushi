@@ -1,4 +1,4 @@
-/* Khushi Dental Clinic — gallery filter + lightbox */
+/* Khushi Dental Clinic — gallery filter + lightbox (illustrative placeholders) */
 (function () {
   'use strict';
   const masonry = document.getElementById('galleryMasonry');
@@ -18,13 +18,7 @@
     tiles.forEach((tile) => {
       const match = filter === 'All' || tile.dataset.category === filter;
       tile.classList.toggle('is-hidden', !match);
-      if (match) {
-        visible.push(tile);
-        tile.classList.remove('is-visible');
-        // eslint-disable-next-line no-unused-expressions
-        void tile.offsetWidth;
-        tile.classList.add('is-visible');
-      }
+      if (match) visible.push(tile);
     });
     chips.forEach((chip) => {
       const active = chip.dataset.galleryFilter === filter;
@@ -45,9 +39,9 @@
     const tile = visible[index];
     if (!tile) return;
     lbImage.src = tile.dataset.image || '';
-    lbImage.alt = tile.dataset.title || '';
+    lbImage.alt = `Illustrative placeholder image — ${tile.dataset.title || ''}`;
     lbTitle.textContent = tile.dataset.title || '';
-    lbLabel.textContent = tile.dataset.label || '';
+    lbLabel.textContent = `${tile.dataset.label || 'Illustrative placeholder'} · Not an actual clinic or patient photo`;
     lbCount.textContent = `${index + 1} / ${visible.length}`;
   }
   function open(tile) {
@@ -71,13 +65,18 @@
   }
 
   tiles.forEach((tile) => {
-    tile.addEventListener('click', () => open(tile));
+    tile.addEventListener('click', (e) => {
+      e.preventDefault();
+      open(tile);
+    });
   });
+
   lightbox.addEventListener('click', (e) => {
     if (e.target === lightbox || e.target.closest('[data-lb-close]')) close();
     else if (e.target.closest('[data-lb-prev]')) step(-1);
     else if (e.target.closest('[data-lb-next]')) step(1);
   });
+
   document.addEventListener('keydown', (e) => {
     if (lightbox.hidden) return;
     if (e.key === 'Escape') close();

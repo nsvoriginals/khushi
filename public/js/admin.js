@@ -99,12 +99,26 @@
     if (isNaN(d.getTime())) return String(dateStr);
     return new Intl.DateTimeFormat('en-IN', Object.assign({ timeZone: 'UTC' }, DATE_STYLES[style || 'short'])).format(d);
   }
+  const PRICE_PLACEHOLDER = '[to be confirmed]';
+  const PREFERRED_TIMES = ['Any time', 'Morning', 'Afternoon', 'Evening'];
+
   function fmtTime(time) {
-    const parts = String(time || '').split(':');
-    const h = Number(parts[0]);
-    const m = parts[1] || '00';
-    if (!Number.isFinite(h)) return String(time || '');
+    const value = String(time || '').trim();
+    const match = /^(\d{1,2}):(\d{2})$/.exec(value);
+    if (!match) return value || '—';
+    const h = Number(match[1]);
+    const m = match[2];
+    if (!Number.isFinite(h)) return value;
     return `${((h + 11) % 12) + 1}:${m} ${h >= 12 ? 'PM' : 'AM'}`;
+  }
+
+  function timeOptionsHtml(selected) {
+    const value = String(selected || 'Any time');
+    const list = PREFERRED_TIMES.slice();
+    if (/^\d{2}:\d{2}$/.test(value) && !list.includes(value)) list.push(value);
+    return list
+      .map((t) => `<option value="${esc(t)}"${t === value ? ' selected' : ''}>${esc(fmtTime(t))}</option>`)
+      .join('');
   }
   function fmtDateTime(iso) {
     const d = new Date(iso);
@@ -155,7 +169,8 @@
     return out + '</span>';
   }
   function money(n) {
-    return '₹' + (Number(n) || 0).toLocaleString('en-IN');
+    const value = Number(n) || 0;
+    return value > 0 ? '₹' + value.toLocaleString('en-IN') : PRICE_PLACEHOLDER;
   }
   function matches(q, values) {
     if (!q) return true;
@@ -293,12 +308,12 @@
     const clinic = s.clinicName || 'Khushi Dental Clinic';
     const first = firstName(a.name);
     if (a.status === 'cancelled') {
-      return `Hi ${first}, this is ${clinic}. Your appointment (${a.ref}) for ${a.treatmentName} on ${when} has been cancelled. Please reply here if you would like to book another slot.`;
+      return `Hi ${first}, this is ${clinic}. Your appointment request (${a.ref}) for ${a.treatmentName} on ${when} has been cancelled. Please reply here if you would like to request another appointment.`;
     }
     if (a.status === 'completed' || a.status === 'no-show') {
-      return `Hi ${first}, thank you for visiting ${clinic}. We hope you are feeling better. If you would like a follow-up check-up or have any questions about your treatment, just reply here.`;
+      return `Hi ${first}, thank you for visiting ${clinic}. If you have any questions or would like to request a follow-up appointment, just reply here.`;
     }
-    return `Hi ${first}, this is ${clinic}, ${s.area || 'Mallapur'}. Your appointment (${a.ref}) for ${a.treatmentName} is confirmed for ${when} with ${a.doctorName || 'our dentist'}. Please reply here if you need to reschedule.`;
+    return `Hi ${first}, this is ${clinic}, ${s.area || 'Mallapur'}. Your appointment (${a.ref}) for ${a.treatmentName} is confirmed for ${when}. Please reply here if you need to reschedule.`;
   }
   function patientWaMessage(p, s) {
     const clinic = s.clinicName || 'Khushi Dental Clinic';
@@ -306,7 +321,7 @@
     if (p.nextVisit) {
       return `Hi ${first}, this is ${clinic}, ${s.area || 'Mallapur'}. A gentle reminder about your upcoming dental appointment on ${fmtDate(p.nextVisit, 'long')}. Please reply here if you need to change the time.`;
     }
-    return `Hi ${first}, this is ${clinic}, ${s.area || 'Mallapur'}. It has been a while since your last dental visit. Would you like to book a check-up this week? Reply here and we will share the available slots.`;
+    return `Hi ${first}, this is ${clinic}, ${s.area || 'Mallapur'}. Would you like to request a dental check-up? Reply here with a preferred date and time of day and the clinic team will get back to you.`;
   }
   function messageReplyTemplate(m, s) {
     return `Hi ${firstName(m.name)}, thank you for contacting ${s.clinicName || 'Khushi Dental Clinic'}. Regarding "${m.subject}" — `;
@@ -635,11 +650,11 @@
       `<div class="login-art-copy">` +
       `<span class="eyebrow">Clinic CMS</span>` +
       `<h1>Run the website as calmly as <em>you run the clinic.</em></h1>` +
-      `<p>Appointments, patient records, treatments, reviews, photos and articles — all in one place, built for the front desk.</p>` +
+      `<p>Appointments, patient records, treatments, gallery and articles — all in one place, built for the front desk.</p>` +
       `<ul class="login-art-points">` +
       `<li><span class="dot">${icon('whatsapp')}</span>Confirm appointments over WhatsApp in one click</li>` +
       `<li><span class="dot">${icon('calendar')}</span>See today's schedule, requests and follow-ups at a glance</li>` +
-      `<li><span class="dot">${icon('edit')}</span>Edit treatments, reviews, gallery and blog posts yourself</li>` +
+      `<li><span class="dot">${icon('edit')}</span>Edit treatments, gallery and blog posts yourself</li>` +
       `</ul>` +
       `</div>` +
       `<p class="login-art-foot">© ${new Date().getFullYear()} Khushi Dental Clinic · Staff area</p>` +
@@ -899,7 +914,7 @@
       : `<span class="list-time">${parts[0]}<small>${parts[1] || ''}</small></span>`;
     return (
       `<button type="button" class="list-row" data-appt="${esc(a.id)}">${box}` +
-      `<span class="list-main"><strong>${esc(a.name)}</strong><small>${esc(a.treatmentName)}${showDate ? ` · ${esc(fmtTime(a.time))}` : ` · ${esc(a.doctorName || 'First available')}`}</small></span>` +
+      `<span class="list-main"><strong>${esc(a.name)}</strong><small>${esc(a.treatmentName)}${showDate ? ` · ${esc(fmtTime(a.time))}` : ` · ${esc(a.doctorName || 'Dentist [to be confirmed]')}`}</small></span>` +
       `<span class="list-side">${pill(a.status)}<span class="source-tag">${esc(sourceLabel(a.source))}</span></span></button>`
     );
   }
@@ -935,69 +950,17 @@
   }
 
   /* ------------------------------------------------------------------ *
-   *  Appointments — drawers, slot picker, shared actions
+   *  Appointments — drawers and shared actions
    * ------------------------------------------------------------------ */
-  function loadSlotPicker(mount, opts) {
-    const { date, doctorId, current, keep } = opts || {};
-    mount.innerHTML = '<p class="slot-hint">Checking available slots…</p>';
-    return api(`/availability?date=${encodeURIComponent(date)}&doctorId=${encodeURIComponent(doctorId || 'any')}`)
-      .then((data) => {
-        const slots = data.slots.map((s) => {
-          const own = current && date === current.date && s.time === current.time;
-          return { time: s.time, label: s.label, available: s.available || own };
-        });
-        let selected = keep && slots.some((s) => s.time === keep && s.available) ? keep : '';
-        if (!selected) {
-          const own = current && date === current.date ? slots.find((s) => s.time === current.time && s.available) : null;
-          const open = own || slots.find((s) => s.available);
-          selected = open ? open.time : '';
-        }
-        const periods = [
-          { label: 'Morning', test: (t) => t < '12:00' },
-          { label: 'Afternoon', test: (t) => t >= '12:00' && t < '17:00' },
-          { label: 'Evening', test: (t) => t >= '17:00' },
-        ];
-        let html = '';
-        periods.forEach((p) => {
-          const list = slots.filter((s) => p.test(s.time));
-          if (!list.length) return;
-          html +=
-            `<div class="slot-group"><p class="slot-hint"><strong>${p.label}</strong></p><div class="slot-select">` +
-            list
-              .map(
-                (s) =>
-                  `<label class="slot-option"><input type="radio" name="time" value="${s.time}"${s.time === selected ? ' checked' : ''}${s.available ? '' : ' disabled'}><span>${esc(s.label)}</span></label>`,
-              )
-              .join('') +
-            `</div></div>`;
-        });
-        if (!selected) html += `<p class="slot-hint" style="color:var(--danger)">No open slots left on this date. Please pick another day.</p>`;
-        mount.innerHTML = html;
-        return selected;
-      })
-      .catch((err) => {
-        if (err && err.status === 401) return '';
-        // An existing appointment can always keep its current slot (e.g. while editing an old record).
-        if (current && date === current.date) {
-          mount.innerHTML =
-            `<div class="slot-select"><label class="slot-option"><input type="radio" name="time" value="${esc(current.time)}" checked><span>${esc(fmtTime(current.time))}</span></label></div>` +
-            `<p class="slot-hint">Current slot. ${esc((err && err.message) || 'Pick a new date above to reschedule.')}</p>`;
-          return current.time;
-        }
-        mount.innerHTML = `<p class="slot-hint" style="color:var(--danger)">${esc((err && err.message) || 'Could not load slots for this date.')}</p>`;
-        return '';
-      });
-  }
-
   async function deleteAppointment(appt) {
-    if (!window.confirm(`Delete ${appt.name}'s appointment on ${fmtDate(appt.date)} at ${fmtTime(appt.time)}? This cannot be undone.`)) return false;
+    if (!window.confirm(`Delete ${appt.name}'s appointment request on ${fmtDate(appt.date)} at ${fmtTime(appt.time)}? This cannot be undone.`)) return false;
     try {
       await api(`/admin/appointments/${appt.id}`, { method: 'DELETE' });
       state.apptCache.delete(appt.id);
-      toast('Appointment deleted');
+      toast('Appointment request deleted');
       return true;
     } catch (err) {
-      if (err.status !== 401) toast(err.message || 'Could not delete the appointment.', 'error');
+      if (err.status !== 401) toast(err.message || 'Could not delete the appointment request.', 'error');
       return false;
     }
   }
@@ -1015,8 +978,8 @@
     const maxDate = addDaysStr(today, 59);
     const services = (content.allServices || content.services || []).filter((sv) => sv.active !== false);
     const doctors = content.doctors || [];
-    const serviceOpts = services.map((sv) => [sv.id, `${sv.name} · from ${money(sv.priceFrom)}`]);
-    const doctorOpts = [['any', 'First available dentist']].concat(doctors.map((d) => [d.id, `${d.name} — ${d.role}`]));
+    const serviceOpts = services.map((sv) => [sv.id, sv.name]);
+    const doctorOpts = [['any', 'Any dentist [to be confirmed]'], ...doctors.map((d) => [d.id, d.name])];
 
     const body =
       `<form id="drawerForm" class="form-grid" novalidate autocomplete="off">` +
@@ -1024,43 +987,30 @@
       field({ name: 'phone', label: 'Mobile number *', type: 'tel', attrs: 'inputmode="numeric" maxlength="14"', placeholder: '10-digit mobile number' }) +
       field({ name: 'email', label: 'Email', type: 'email', placeholder: 'Optional', full: true }) +
       selectField({ name: 'treatmentId', label: 'Treatment *', options: serviceOpts, value: services[0] ? services[0].id : '', full: true }) +
-      selectField({ name: 'doctorId', label: 'Dentist', options: doctorOpts, value: 'any' }) +
+      selectField({ name: 'doctorId', label: 'Dentist (to be confirmed)', options: doctorOpts, value: 'any' }) +
       selectField({ name: 'source', label: 'Booking source', options: [['phone', 'Phone call'], ['whatsapp', 'WhatsApp'], ['walk-in', 'Walk-in'], ['website', 'Website']], value: 'phone' }) +
-      `<div class="field"><label for="f-date">Date *</label><input id="f-date" name="date" type="date" value="${today}" min="${today}" max="${maxDate}"><p class="field-error" data-error-for="date"></p></div>` +
-      `<div class="field full"><span class="field-label">Time slot *</span><div data-slot-mount></div><p class="field-error" data-error-for="time"></p></div>` +
+      `<div class="field"><label for="f-date">Preferred date *</label><input id="f-date" name="date" type="date" value="${today}" min="${today}" max="${maxDate}"><p class="field-error" data-error-for="date"></p></div>` +
+      `<div class="field"><label for="f-time">Preferred time of day *</label><select id="f-time" name="time">${timeOptionsHtml('Any time')}</select><p class="field-error" data-error-for="time"></p></div>` +
       textareaField({ name: 'notes', label: 'Notes <small>(optional)</small>', rows: 2, attrs: 'maxlength="500"', placeholder: 'What did the patient mention on the call?' }) +
       `</form>`;
 
     const drawer = openDrawer({
-      title: 'Add appointment',
-      sub: 'For phone calls, walk-ins and WhatsApp bookings. New entries start as "New request".',
+      title: 'Add appointment request',
+      sub: 'For phone calls, walk-ins and WhatsApp requests. New entries are saved as appointment requests to be confirmed.',
       wide: true,
       body,
       foot:
         `<button type="button" class="btn btn-ghost" data-drawer-close>Cancel</button>` +
-        `<button type="submit" form="drawerForm" class="btn btn-primary" data-submit>${icon('plus')} Add appointment</button>`,
+        `<button type="submit" form="drawerForm" class="btn btn-primary" data-submit>${icon('plus')} Add request</button>`,
     });
 
     const form = $('#drawerForm', drawer);
     const submitBtn = $('[data-submit]', drawer);
     const dateInput = form.elements.date;
     const doctorSelect = form.elements.doctorId;
-    const mount = $('[data-slot-mount]', form);
-
-    const load = () => {
-      if (!dateInput.value) {
-        mount.innerHTML = '<p class="slot-hint">Pick a date to see available slots.</p>';
-        return;
-      }
-      const keep = (form.querySelector('input[name="time"]:checked') || {}).value || null;
-      loadSlotPicker(mount, { date: dateInput.value, doctorId: doctorSelect.value, current: null, keep });
-    };
-    dateInput.addEventListener('change', load);
-    doctorSelect.addEventListener('change', load);
-    load();
 
     bindSubmit(form, submitBtn, async () => {
-      const time = (form.querySelector('input[name="time"]:checked') || {}).value || '';
+      const time = form.elements.time.value || 'Any time';
       const payload = {
         name: form.elements.name.value.trim(),
         phone: form.elements.phone.value.trim(),
@@ -1068,13 +1018,13 @@
         treatmentId: form.elements.treatmentId.value,
         doctorId: doctorSelect.value,
         date: dateInput.value,
-        time,
+        preferredTime: time,
         notes: form.elements.notes.value.trim(),
         source: form.elements.source.value,
       };
       const res = await api('/admin/appointments', { method: 'POST', body: payload });
       if (res.appointment) state.apptCache.set(res.appointment.id, res.appointment);
-      toast(`Appointment ${res.appointment?.ref ? '· ' + res.appointment.ref + ' ' : ''}added as a new request`);
+      toast(`Appointment request ${res.appointment?.ref ? '· ' + res.appointment.ref + ' ' : ''}added`);
       refreshAfterChange();
     });
   }
@@ -1095,7 +1045,7 @@
       `<dt>Phone</dt><dd><a href="tel:+91${esc(appt.phone)}">+91 ${esc(fmtPhone(appt.phone))}</a></dd>` +
       `<dt>Email</dt><dd>${appt.email ? `<a href="mailto:${esc(appt.email)}">${esc(appt.email)}</a>` : '—'}</dd>` +
       `<dt>Treatment</dt><dd>${esc(appt.treatmentName)}</dd>` +
-      `<dt>Dentist</dt><dd>${esc(appt.doctorName || 'First available')}</dd>` +
+      `<dt>Dentist</dt><dd>${esc(appt.doctorName || 'Dentist [to be confirmed]')}</dd>` +
       `<dt>Source</dt><dd>${esc(sourceLabel(appt.source))} · ref ${esc(appt.ref || '—')}</dd>` +
       `<dt>Requested</dt><dd>${esc(fmtDateTime(appt.createdAt))}</dd>` +
       (appt.notes ? `<dt>Notes</dt><dd>${esc(appt.notes)}</dd>` : '') +
@@ -1105,8 +1055,8 @@
       `<form id="drawerForm" class="form-grid" novalidate autocomplete="off">` +
       `<div class="full">${detail}</div>` +
       selectField({ name: 'status', label: 'Status', options: statusOptions, value: appt.status }) +
-      `<div class="field"><label for="f-date">Move to date</label><input id="f-date" name="date" type="date" value="${esc(appt.date)}" min="${today}" max="${maxDate}"><p class="field-error" data-error-for="date"></p></div>` +
-      `<div class="field full"><span class="field-label">Time slot</span><div data-slot-mount></div><p class="field-error" data-error-for="time"></p></div>` +
+      `<div class="field"><label for="f-date">Preferred date</label><input id="f-date" name="date" type="date" value="${esc(appt.date)}" min="${today}" max="${maxDate}"><p class="field-error" data-error-for="date"></p></div>` +
+      `<div class="field"><label for="f-time">Preferred time of day</label><select id="f-time" name="time">${timeOptionsHtml(appt.time)}</select><p class="field-error" data-error-for="time"></p></div>` +
       textareaField({ name: 'notes', label: 'Front-desk notes <small>(staff only)</small>', rows: 2, value: appt.notes || '', attrs: 'maxlength="600"', placeholder: 'Allergies, preferences, what was discussed…' }) +
       `</form>`;
 
@@ -1126,36 +1076,22 @@
     const form = $('#drawerForm', drawer);
     const submitBtn = $('[data-submit]', drawer);
     const dateInput = form.elements.date;
+    const timeSelect = form.elements.time;
     const statusSelect = form.elements.status;
-    const mount = $('[data-slot-mount]', form);
-
-    const load = () => {
-      if (!dateInput.value) {
-        mount.innerHTML = '<p class="slot-hint">Pick a date to see available slots.</p>';
-        return;
-      }
-      const keep = (form.querySelector('input[name="time"]:checked') || {}).value || null;
-      loadSlotPicker(mount, { date: dateInput.value, doctorId: appt.doctorId || 'any', current: appt, keep });
-    };
-    dateInput.addEventListener('change', load);
-    load();
 
     bindSubmit(form, submitBtn, async () => {
-      const time = (form.querySelector('input[name="time"]:checked') || {}).value || '';
+      const time = timeSelect.value || appt.time;
       const date = dateInput.value;
       if (!date) throw new HttpError('Pick a date.', 422, { date: 'Please pick a date.' });
-      const dateChanged = date !== appt.date;
-      const timeChanged = Boolean(time) && time !== appt.time;
-      if (dateChanged && !time) throw new HttpError('Pick a time slot.', 422, { time: 'Please pick a slot for the new date.' });
-      const moved = dateChanged || timeChanged;
+      const moved = date !== appt.date || time !== appt.time;
       const payload = { status: statusSelect.value, notes: form.elements.notes.value.trim() };
       if (moved) {
         payload.date = date;
-        payload.time = time || appt.time;
+        payload.time = time;
       }
       const res = await api(`/admin/appointments/${appt.id}`, { method: 'PATCH', body: payload });
       mergeAppointment(res.appointment);
-      toast(moved ? 'Appointment rescheduled.' : 'Appointment updated.');
+      toast(moved ? 'Appointment request updated with the new date or time.' : 'Appointment request updated.');
       refreshAfterChange();
     });
 
@@ -1183,13 +1119,13 @@
           btn.classList.remove('is-loading');
           btn.disabled = false;
         }
-        const time = (form.querySelector('input[name="time"]:checked') || {}).value || appt.time;
+        const time = timeSelect.value || appt.time;
         const date = dateInput.value || appt.date;
         openWa(appt.phone, apptWaMessage({ name: appt.name, ref: appt.ref, treatmentName: appt.treatmentName, doctorName: appt.doctorName, date, time, status: statusSelect.value }, s));
       } catch (err) {
         btn.classList.remove('is-loading');
         btn.disabled = false;
-        if (err.status !== 401) toast(err.message || 'Could not update the appointment.', 'error');
+        if (err.status !== 401) toast(err.message || 'Could not update the appointment request.', 'error');
       }
     });
   }
@@ -1379,7 +1315,7 @@
       return (
         `<tr data-appt="${esc(a.id)}" style="cursor:pointer">` +
         `<td><div class="cell-main"><span class="avatar">${esc(initials(a.name))}</span><div class="cell-title"><strong>${esc(a.name)}</strong><small>${esc(fmtPhone(a.phone))} · ${esc(a.ref || '—')}</small></div></div></td>` +
-        `<td><div class="cell-title"><strong>${esc(a.treatmentName)}</strong><small>${esc(a.doctorName || 'First available')}</small></div></td>` +
+        `<td><div class="cell-title"><strong>${esc(a.treatmentName)}</strong><small>${esc(a.doctorName || 'Dentist [to be confirmed]')}</small></div></td>` +
         `<td><div class="cell-title"><strong>${esc(fmtDate(a.date, 'short'))}</strong><small>${esc(fmtTime(a.time))}</small></div></td>` +
         `<td><span class="source-tag">${esc(sourceLabel(a.source))}</span></td>` +
         `<td>${pill(a.status)}</td>` +
@@ -2666,11 +2602,10 @@
     const settings = await getClinicSettings(true);
     if (!isCurrent(token)) return;
     const s = settings;
-    const social = s.social || {};
 
     const html =
       pageHead(
-        'Clinic name, phone numbers, address, timings and social links used across the website, WhatsApp messages and Google listing data. Changes go live the moment you save.',
+        'Clinic name, phone numbers, address and timings used across the website and WhatsApp messages. Leave anything the clinic has not confirmed as [to be confirmed]. Changes go live the moment you save.',
         `<a class="btn btn-ghost" href="/" target="_blank" rel="noopener">${icon('external')} Open website</a>`,
       ) +
       `<div class="settings-grid">` +
@@ -2696,20 +2631,9 @@
       field({ name: 'pincode', label: 'PIN code', value: s.pincode, attrs: 'maxlength="10" inputmode="numeric"' }) +
       field({ name: 'mapQuery', label: 'Google Maps search text', value: s.mapQuery, hint: 'Used for the embedded map and “Get directions” link.' }) +
       `</div></div>` +
-      `<div class="widget settings-card"><h3>Opening hours</h3><p>Displayed on the website and in Google data. Online booking uses its own fixed slot rules (Mon–Sat 10 AM–8 PM, lunch 2–3 PM; Sunday 10 AM–1 PM).</p><div class="form-grid">` +
-      field({ name: 'hoursWeekday', label: 'Monday to Saturday', value: s.hoursWeekday, full: true, placeholder: 'e.g. Mon – Sat · 10:00 AM – 8:00 PM' }) +
-      field({ name: 'hoursSunday', label: 'Sunday', value: s.hoursSunday, full: true, placeholder: 'e.g. Sunday · 10:00 AM – 1:00 PM' }) +
-      `</div></div>` +
-      `<div class="widget settings-card"><h3>Trust numbers</h3><p>Shown on the home page and in structured data. Only publish numbers you can stand behind — inflated ratings can trigger a Google penalty.</p><div class="form-grid">` +
-      `<div class="field"><label for="f-rating">Google rating (0–5)</label><input id="f-rating" name="rating" type="number" min="0" max="5" step="0.1" value="${esc(s.rating)}"><p class="field-error" data-error-for="rating"></p></div>` +
-      `<div class="field"><label for="f-reviewCount">Number of reviews</label><input id="f-reviewCount" name="reviewCount" type="number" min="0" step="1" value="${esc(s.reviewCount)}"><p class="field-error" data-error-for="reviewCount"></p></div>` +
-      `<div class="field"><label for="f-patientsCount">Patients treated</label><input id="f-patientsCount" name="patientsCount" type="number" min="0" step="1" value="${esc(s.patientsCount)}"><p class="field-error" data-error-for="patientsCount"></p></div>` +
-      `<div class="field"><label for="f-yearsCount">Years of experience</label><input id="f-yearsCount" name="yearsCount" type="number" min="0" step="1" value="${esc(s.yearsCount)}"><p class="field-error" data-error-for="yearsCount"></p></div>` +
-      `</div></div>` +
-      `<div class="widget settings-card"><h3>Social links</h3><p>Shown in the footer icon row. Leave blank until the clinic has a real page ready.</p><div class="form-grid">` +
-      field({ name: 'facebook', label: 'Facebook page URL', type: 'url', value: social.facebook || '', full: true, placeholder: 'https://www.facebook.com/…' }) +
-      field({ name: 'instagram', label: 'Instagram profile URL', type: 'url', value: social.instagram || '', full: true, placeholder: 'https://www.instagram.com/…' }) +
-      field({ name: 'youtube', label: 'YouTube channel URL', type: 'url', value: social.youtube || '', full: true, placeholder: 'https://www.youtube.com/…' }) +
+      `<div class="widget settings-card"><h3>Opening hours</h3><p>Shown on the website. Leave as [to be confirmed] until the clinic confirms its timings. Online requests let patients choose a preferred time of day only; no fixed slots are offered.</p><div class="form-grid">` +
+      field({ name: 'hoursWeekday', label: 'Monday to Saturday', value: s.hoursWeekday, full: true, hint: 'Only enter timings confirmed by the clinic.' }) +
+      field({ name: 'hoursSunday', label: 'Sunday', value: s.hoursSunday, full: true, hint: 'Only enter timings confirmed by the clinic.' }) +
       `</div></div>` +
       `<div class="settings-save"><span class="topbar-sub" data-saved>Last saved ${esc(timeAgo(s.updatedAt))}</span><button class="btn btn-primary btn-lg" type="submit" data-submit>${icon('check')} Save changes</button></div>` +
       `</form>` +
@@ -2754,11 +2678,6 @@
         mapQuery: val('mapQuery'),
         hoursWeekday: val('hoursWeekday'),
         hoursSunday: val('hoursSunday'),
-        rating: Number(val('rating')) || 0,
-        reviewCount: Number(val('reviewCount')) || 0,
-        patientsCount: Number(val('patientsCount')) || 0,
-        yearsCount: Number(val('yearsCount')) || 0,
-        social: { facebook: val('facebook'), instagram: val('instagram'), youtube: val('youtube') },
       };
       const res = await api('/admin/settings', { method: 'PUT', body: payload });
       state.settings = res.settings;

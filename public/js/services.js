@@ -13,15 +13,7 @@
     cards.forEach((card) => {
       const match = filter === 'All' || card.dataset.category === filter;
       card.classList.toggle('is-hidden', !match);
-      if (match) {
-        shown += 1;
-        // re-trigger a tiny entrance so the grid doesn't feel static
-        card.classList.remove('is-visible');
-        // eslint-disable-next-line no-unused-expressions
-        void card.offsetWidth;
-        card.style.setProperty('--d', `${Math.min(shown, 8) * 35}ms`);
-        card.classList.add('is-visible');
-      }
+      if (match) shown += 1;
     });
     if (empty) empty.hidden = shown !== 0;
     chips.forEach((chip) => {
